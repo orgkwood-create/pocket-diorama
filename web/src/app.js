@@ -13,8 +13,9 @@ import {STANDS,measure,build} from './stand.js'
 import {makeFire,FIRE0} from './fire.js'
 import {makeDisc,discH,RB0} from './disc.js'
 import {fitGlobe,makeGlobe,topMap,GB0} from './globe.js'
-import {makeRope,Pend,SEG} from './rope.js'
+import {makeRope,makeAnchor,Pend,SEG} from './rope.js'
 import {slim} from './slim.js'
+import {pack,unpack,seal,open as unseal,sealed} from './share.js'
 import {$t,$n,lang,setLang,walk} from './i18n.js'
 import {ENV,stage,contact,glow,particles,beam} from './world.js'
 import {FaceLandmarker,FilesetResolver} from '@mediapipe/tasks-vision'
@@ -33,14 +34,14 @@ const POPK=['dep','kv','kh','psl','dark','dark2','pang','pfol','persp','peye','p
 const oldBez=(o,S)=>{if(!('dep' in o)){S.dep=-18;S.persp=1}S.bez=S.bzt=S.bzb=0;return;if(!('bzt' in o)&&'bez' in o)S.bzt=S.bzb=o.bez}
 // Seat: differs with each place the phone stands, so it is not part of a scene. v is the eye position (mm) relative to gravity, k the distance correction
 let seat=null;try{seat=JSON.parse(localStorage.seat||'null')}catch{}
-const VER='0.17'
+const VER='0.18'
 // The stand is remembered per model
 const FD={sup:'none',mode:'auto',ssz:1,sh:1,fy:0,fz:0,fx:0,syaw:0,bk:'c',bm:'wood',bw:1,bd:1,bt:1}
 let fits={};try{fits=JSON.parse(localStorage.fits||'{}')}catch{}
 let mkey='sample';const F=()=>{const f=fits[mkey]??={sup:'none',by:{}};return{...FD,...(f.by[f.sup]||{}),sup:f.sup}}
 function setF(k,v){const f=fits[mkey]??={sup:'none',by:{}};if(k==='sup')f.sup=v;else(f.by[f.sup]??={})[k]=v;saveFits()}
 // While a hidden scene is open (priv), nothing is written to the normal store
-let priv=null,HM=0;const saveFits=()=>{if(!priv)try{localStorage.fits=JSON.stringify(fits)}catch{}}
+let priv=null,HM=0,ST=false;const saveFits=()=>{if(!priv)try{localStorage.fits=JSON.stringify(fits)}catch{}}
 let S={...defaults}
 const fresh=()=>structuredClone(defaults)
 S=fresh();try{const o=JSON.parse(localStorage.fig||'null');if(o){S={...S,...o};oldBez(o,S);if(!('slpT' in o))S.slpT=o.sleep==='off'?0:60;if(!o.szv){S.szv=0;S.tilt='on'}}}catch{}
@@ -552,7 +553,7 @@ async function recover(e){
 let lastFrame=-1e9,opening=false,camLoop=0
 const camLive=()=>performance.now()-lastFrame<1500
 // Turn the camera off in modes that do not need to see a face
-const noCam=()=>HM===2||HM===4||HM===5&&pv,camOff=()=>{camLoop++;lastFrame=-1e9;video?.srcObject?.getTracks().forEach(t=>t.stop());if(video)video.srcObject=null},camOn=()=>{idle=touchAt=performance.now();if(!q.has('nocam'))setTimeout(()=>{if(!noCam()&&!camLive())openCamera()},150)}
+const noCam=()=>ST||HM===2||HM===4||HM===5&&pv,camOff=()=>{camLoop++;lastFrame=-1e9;video?.srcObject?.getTracks().forEach(t=>t.stop());if(video)video.srcObject=null},camOn=()=>{idle=touchAt=performance.now();if(!q.has('nocam'))setTimeout(()=>{if(!noCam()&&!camLive())openCamera()},150)}
 async function openCamera(){
   if(opening||noCam())return;opening=true
   try{
@@ -661,9 +662,9 @@ const free=()=>{const h=innerHeight,u=$('#ui'),on=u.classList.contains('on')&&in
 function setView(v){OB.v=v;document.querySelectorAll('#edbar [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='free'){OB.y=OB.ty=.45;OB.p=OB.tp=.16}fitView()}
 function setEdit(on){
   if(on===EDIT||!M)return;if(on)setHolo(0);EDIT=on;document.body.classList.toggle('edit',on);pts.clear();drag=null;LOCK=0
-  if(on){if(!editG.children.length)buildEdit();if(!['ob','su'].includes($('#tabs .on')?.dataset.t))$('#tabs [data-t=ob]').click();$('#ui').classList.add('on');$('#ui').scrollTop=0;const o=$('[data-f=sup] .on');if(o)o.parentNode.scrollLeft=o.offsetLeft-o.parentNode.offsetLeft-60
+  if(on){if(!editG.children.length)buildEdit();page('scene');if(!['ob','su'].includes($('#tabs .on')?.dataset.t))$('#tabs [data-t=ob]').click();$('#ui').classList.add('on');$('#ui').scrollTop=0;const o=$('[data-f=sup] .on');if(o)o.parentNode.scrollLeft=o.offsetLeft-o.parentNode.offsetLeft-60
     slideZ(1);if(!getSel())sel=S.objs.length?S.objs[S.objs.length-1].id:S.nofig!=='on'?'fig':null;$('#undo').disabled=!undo.length;drawObjs();setFx();setTimeout(()=>EDIT&&setView('front'),30);setView('front')}
-  else{for(const g of HIDE)g.visible=true;editG.visible=selBox.visible=false;$('#gl').style.display='none';cam.rotation.set(0,0,0);cam.clearViewOffset();const h=EDH;EDH=false;$('#ui').classList.toggle('on',h);if(h)setMT('ho'),$('#tabs [data-t=ho]').click();save();layout()}
+  else{for(const g of HIDE)g.visible=true;editG.visible=selBox.visible=false;$('#gl').style.display='none';cam.rotation.set(0,0,0);cam.clearViewOffset();const h=EDH;EDH=false;$('#ui').classList.toggle('on',h);if(h)page('home'),setMT('ho');save();layout()}
 }
 const camE=()=>OB.v==='free'?cam:ocam
 function editFrame(t,dt){
@@ -751,12 +752,12 @@ function hmark(){hclean=hsig();if(!priv)try{localStorage.holoSig=hclean}catch{}h
 const spOf=id=>({on:id==='sup'?0:S.objs.find(o=>o.id===id)?.t==='fire'?0:1,k:1,d:1,...(HL.sp[id]||{})})
 const pivG=(g,x,z,a)=>{g.rotation.set(0,a,0);g.position.set(x-(x*Math.cos(a)+z*Math.sin(a)),0,z-(-x*Math.sin(a)+z*Math.cos(a)))}
 const angOf=p=>HL.ang*D+(HL.mo==='spin'?p*Math.PI*2:HL.mo==='sway'?Math.sin(p*Math.PI*2)*HL.sway*D:0)
-function holoRest(){for(const g of[turnG,figG,supG,discP]){g.position.set(0,0,0);g.rotation.set(0,0,0);g.scale.setScalar(1)}}
+function holoRest(){if(liftM)liftM.visible=false;for(const g of[turnG,figG,supG,discP]){g.position.set(0,0,0);g.rotation.set(0,0,0);g.scale.setScalar(1)}}
 function setHolo(m){
   if(m===HM)return;const was=HM;HM=m;FT=FC=null;fitAt=0;document.body.classList.toggle('holo',m===2);$('#hl').hidden=m!==2;$('#hback').hidden=!((m===1||m===5)&&pv);$('#c').style.transform=cssT=$('#c').style.transformOrigin=''
-  if(m===2){laid=!!(holoG<-.9);holoAt=performance.now();upAt=0;ending=false;pv=false;$('#ui').classList.remove('on');for(const i of['#num','#nm','#dlg'])$(i).classList.remove('on');camOff()
+  if(m===2){if(ST)endStart();laid=!!(holoG<-.9);holoAt=performance.now();upAt=0;ending=false;pv=false;$('#ui').classList.remove('on');for(const i of['#num','#nm','#dlg','#xp','#pw'])$(i).classList.remove('on');camOff()
     const a=CS.mir==='on'?[-1,1]:[1,1];if(CS.flip==='on'){a[0]*=-1;a[1]*=-1}$('#c').style.transform=`scale(${a})`;say(laid?'':$t('폰을 엎어서 케이스 위에 얹어 주세요. 화면을 누르면 돌아갑니다.'));try{window.Native.holo(true,CS.ori==='l')}catch{}}
-  if(m===4){pv=false;$('#ui').classList.remove('on');for(const i of['#num','#nm','#dlg'])$(i).classList.remove('on');camOff();V.runAt=performance.now();V.tap=performance.now()+3000;V.br=null;try{window.Native.car(true)}catch{}}
+  if(m===4){pv=false;$('#ui').classList.remove('on');for(const i of['#num','#nm','#dlg','#xp','#pw'])$(i).classList.remove('on');camOff();V.runAt=performance.now();V.tap=performance.now()+3000;V.br=null;try{window.Native.car(true)}catch{}}
   if(was===4){V.br=null;try{window.Native.car(false)}catch{}try{localStorage.carMax=JSON.stringify(carMax)}catch{}camOn()}
   const car=n=>n===3||n===4;if(m===5){TV.box=null;tvReset(1);TV.tap=performance.now()+3500;TV.held=false;TV.at=performance.now()}
   if(car(m)&&!car(was)){V.pull=V.hold=null;V.turn=false;V.q=[];V.mute=0;pend.reset();pend.v[0]=.22;pend.w[0]=.3;V.atK='';carZero();V.tr=[]}
@@ -770,15 +771,15 @@ function setHolo(m){
 function holoWatch(now){
   if(now-holoWatch.t<90)return;holoWatch.t=now;let g=window.__g??q.get('up');try{g??=window.Native.gravity()}catch{}if(g){a1.fromArray(String(g).split(',').map(Number));const l=a1.length();holoG=l>1&&Number.isFinite(l)?a1.z/l:0}else holoG=0
   const down=holoG<-.9
-  if(HM!==2&&HM!==4){const ok=CS.auto==='on'&&down&&M&&!EDIT&&!working&&!seating&&!hold&&!picked&&!document.hidden&&!quitting&&!['#num','#nm','#dlg'].some(i=>$(i).classList.contains('on'))&&!(now-face.at<1500)
+  if(HM!==2&&HM!==4){const ok=CS.auto==='on'&&down&&M&&!EDIT&&!working&&!seating&&!hold&&!picked&&!modal()&&!document.hidden&&!quitting&&!(now-face.at<1500)
     if(!ok)downAt=0;else if(!downAt)downAt=now;else if(now-downAt>1200)setHolo(2)}
   else if(HM===2){if(down&&!laid){laid=true;holoAt=now;say('')}
     if(laid&&holoG>-.6&&holoG){if(!upAt)upAt=now;else if(now-upAt>450)leaveHolo()}else upAt=0}
-  if(HM!==2&&HM!==4){const on=!EDIT&&!noHolo&&!!M&&!asleep&&(pv||$('#ui').classList.contains('on')&&!$('#t-ho').hidden);setHolo(!on?0:MT==='tv'?5:pv||MT==='ho'?1:MT==='car'?3:0)
+  if(HM!==2&&HM!==4){const on=!EDIT&&!noHolo&&!!M&&!asleep&&!ST&&(pv||$('#ui').classList.contains('on')&&PG==='home');setHolo(!on?0:MT==='tv'?5:MT==='ho'?1:MT==='car'?3:0)
     // While adjusting the snow globe, shrink the picture and move it up so the panel does not cover the globe
-    let c='';if(on&&HM===0&&GB&&MT==='gl'&&innerWidth<innerHeight){const f=free().b,k=clamp(f/(innerHeight*.62),.4,1);c=`translateY(${Math.round(f-innerHeight*k)}px) scale(${k.toFixed(3)})`}if(c!==cssT){cssT=c;const e=$('#c').style;e.transformOrigin=c?'50% 0':'';e.transform=c}}}
+    let c='';if(!EDIT&&HM===0&&GB&&PG==='scene'&&!$('#t-bg').hidden&&$('#ui').classList.contains('on')&&innerWidth<innerHeight){const f=free().b,k=clamp(f/(innerHeight*.62),.4,1);c=`translateY(${Math.round(f-innerHeight*k)}px) scale(${k.toFixed(3)})`}if(c!==cssT){cssT=c;const e=$('#c').style;e.transformOrigin=c?'50% 0':'';e.transform=c}}}
 holoWatch.t=0
-function leaveHolo(){const car=HM===4;setHolo(0);setMT(car?'car':'ho');$('#tabs [data-t=ho]').click();$('#ui').classList.add('on');sync()}
+function leaveHolo(){const car=HM===4;setHolo(0);setMT(car?'car':'ho');page('home');$('#ui').classList.add('on');sync()}
 // Find a size and height at which nothing is cut off anywhere in the turn
 function holoFit(){
   holoRest();world.position.set(0,0,0);world.quaternion.identity();world.updateMatrixWorld(true)
@@ -823,31 +824,50 @@ function globeGeo(rise,w,d){const P=[],alone=!many(),c=S.nofig==='on'||!alone?ci
   if(S.nofig!=='on'){const r=Math.hypot(w,d)/2,x=S.gx,z=S.gz,y=rise+S.gy;add(x,z,Math.min(r,.13),y+1);add(x,z,r*.92,y+.84);add(x,z,r*.9,y+.3);if(SP){const[a,b]=figC(),s=Math.hypot(SP.w||.3,SP.d||.3)/2;add(a,b,s,0);add(a,b,s,SP.top)}else{const[a,b]=figC();add(a,b,figR(),0)}}
   const b=new T.Box3();for(const o of S.objs){if(o.h===1||!objs.has(o.id))continue;boxOf(o.id,b);for(const X of[b.min.x,b.max.x])for(const Z of[b.min.z,b.max.z])for(const y of[Math.max(0,b.min.y),b.max.y])add(X,Z,0,y)}
   if(!P.length)P.push([.3,0],[.1,.8]);const g=fitGlobe(P,S.gb.rm??1),rb={...RB0,...S.rb};if(rb.k==='none')rb.k='wood';const hb=.2*g.R*rb.h;rb.h=1;rb.h=hb/discH(rb);return{...g,C:c,b:rb,Rb:g.rf*1.13*rb.r}}
-function setGlobe(){if(!HM)turnG.position.set(GB&&!EDIT?-GB.C[0]*KU:0,0,GB&&!EDIT?-GB.C[1]*KU:0);if(!GB||HM&&HM!==5||EDIT){globeP.visible=false;return}const o={...GB0,...S.gb},k=JSON.stringify([o.k,o.n,o.sz,o.gl,o.sp,+GB.R.toFixed(3),+GB.c.toFixed(3)]);if(k!==globeK||!globe){wipe(globeP);globe=makeGlobe(o,GB);globeP.add(globe);globeK=k;mapK='';globe.userData.stir(.75,.8)}
+// Moving the globe up or down moves the whole picture. Inside a case there is no floor below the screen, so there it is raised on a column instead
+let liftM=null,liftK='';const inCase=()=>['box','wide','clear'].includes(S.space),lift=()=>GB&&!HM&&!EDIT&&inCase()?Math.max(0,S.gb.py||0)*G.H/2:0,shiftY=()=>!GB||lift()?0:S.space==='box'?0:S.gb.py||0
+function setLift(){const h=lift(),k=[h.toFixed(1),GB&&(GB.Rb*KU).toFixed(1),GB?.b.k,GB?.b.c].join();if(k!==liftK){liftK=k;if(liftM){liftM.removeFromParent();liftM.geometry.dispose();liftM.material.dispose();liftM=null}if(h>1){const R=GB.Rb*KU,e=R*.05,P=[[0,0],[R*1.04,0],[R*1.04,e],[R*.95,e*2.2],[R*.9,e*3],[R*.9,Math.max(e*3,h-e*2.5)],[R*1.02,Math.max(e*3.2,h-e)],[R*1.02,h],[0,h]].map(p=>new T.Vector2(p[0],Math.min(p[1],h)));liftM=new T.Mesh(new T.LatheGeometry(P,72),new T.MeshStandardMaterial({color:S.room==='white'?'#d9d4cb':'#241b15',roughness:.55}));liftM.castShadow=liftM.receiveShadow=true;world.add(liftM)}}if(liftM){liftM.visible=true;liftM.position.set(0,figY-discH(GB.b)*KU,objG.position.z)}}
+function setGlobe(){if(!HM){turnG.position.set(GB&&!EDIT?-GB.C[0]*KU:0,lift(),GB&&!EDIT?-GB.C[1]*KU:0);setLift()}else if(liftM)liftM.visible=false;GP.constant=GB&&!HM&&S.gb.py>0&&!inCase()?S.gb.py*500:0;if(!GB||HM&&HM!==5||EDIT){globeP.visible=false;return}const o={...GB0,...S.gb},k=JSON.stringify([o.k,o.n,o.sz,o.gl,o.sp,+GB.R.toFixed(3),+GB.c.toFixed(3)]);if(k!==globeK||!globe){wipe(globeP);globe=makeGlobe(o,GB);globeP.add(globe);globeK=k;mapK='';globe.userData.stir(.75,.8)}
   globeP.visible=true;globe.scale.setScalar(KU);globe.position.set(GB.C[0]*KU,figY,GB.C[1]*KU+objG.position.z)}
 // Measure heights from above, leaving out things without shadows such as flames and glass
-function heights(x0,z0,w,yT,yB,n){const hid=[],off=o=>{if(o.visible){hid.push(o);o.visible=false}},P=world.position.clone(),Q=world.quaternion.clone();for(const o of[...HIDE,boxG,editG,selBox,discP,globeP,ropeG,halo])off(o);turnG.traverse(o=>{if((o.isMesh||o.isPoints||o.isSprite)&&!o.castShadow&&!o.isBone)off(o)})
+function heights(x0,z0,w,yT,yB,n){const hid=[],off=o=>{if(o.visible){hid.push(o);o.visible=false}},P=world.position.clone(),Q=world.quaternion.clone();for(const o of[...HIDE,boxG,editG,selBox,discP,globeP,ropeG,halo,...(liftM?[liftM]:[])])off(o);turnG.traverse(o=>{if((o.isMesh||o.isPoints||o.isSprite)&&!o.castShadow&&!o.isBone)off(o)})
   world.position.set(0,0,0);world.quaternion.identity();world.updateMatrixWorld(true);const sk=()=>figure.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton){o.skeleton.update();o.skeleton.frame=-1}});sk();let h;try{h=topMap(renderer,scene,x0,z0,w,yT,yB,n)}finally{world.position.copy(P);world.quaternion.copy(Q);for(const o of hid)o.visible=true;world.updateMatrixWorld(true);sk()}return h}
 function globeTick(t,dt,now){
-  setGlobe();if(!globe||!GB)return;readMotion()
+  setGlobe();if(!globe||!GB)return;readMotion();micTick(dt,now)
   const mk=globeK+[KU.toFixed(1),S.yaw,S.gx,S.gz,F().sup,SP?.top,S.objs.length,mkey].join();if(mk!==mapK){mapK=mk;mapAt=now+500}
-  if(mapAt&&now>mapAt&&M){mapAt=0;const w=GB.R*2*KU,x0=turnG.position.x+globe.position.x-w/2,z0=turnG.position.z+globe.position.z-w/2,n=96;try{const h=heights(x0,z0,w,figY+(GB.c+GB.R)*KU,figY-KU*.02,n);globe.userData.setMap({n,x0:-GB.R,z0:-GB.R,w:GB.R*2,h:h.map(y=>(y-figY)/KU)})}catch(e){console.error('map',e)}}
+  if(mapAt&&now>mapAt&&M){mapAt=0;const w=GB.R*2*KU,x0=turnG.position.x+globe.position.x-w/2,z0=turnG.position.z+globe.position.z-w/2,n=96;try{const y0=figY+turnG.position.y,h=heights(x0,z0,w,y0+(GB.c+GB.R)*KU,y0-KU*.02,n);globe.userData.setMap({n,x0:-GB.R,z0:-GB.R,w:GB.R*2,h:h.map(y=>(y-y0)/KU)})}catch(e){console.error('map',e)}}
   // Down direction: the angle at which the phone stands counts as upright; tilting beyond it makes the flakes slide
   const g=v1.set(...(SN||'0,9.8,0').split(',').map(Number));if(!(g.lengthSq()>1&&Number.isFinite(g.lengthSq())))g.set(0,9.8,0);g.normalize();const z=Math.asin(clamp(g.z,-1,1));if(zRest===null)zRest=z;zStill=mo.pk<.5&&Math.abs(z-(globeTick.z??z))<.02&&g.y>-.2?zStill+dt:0;globeTick.z=z;if(zStill>1.2)zRest+=(z-zRest)*(1-Math.exp(-dt*1.5))
   const dz=z-zRest,pl=Math.hypot(g.x,g.y),flat=pl<.3,cx=flat?0:g.x/pl,cy=flat?1:g.y/pl,cd=Math.cos(dz),dn=[-cx*cd,-cy*cd,-Math.sin(dz)],G9=g.multiplyScalar(9.81),ac=mo.ok?[mo.a.x-G9.x,mo.a.y-G9.y,mo.a.z-G9.z]:[0,0,0]
   const au=+(S.gb?.auto||0);if(au&&now-autoAt>au*1000){if(autoAt)globe.userData.stir(.8,(Math.random()<.5?-1:1)*1.1);autoAt=now}
   const lum=.35+.65*clamp(S.light*(S.mood==='moon'?.6:1),.2,1.3);globe.userData.tick(t,dt,dn,ac,mo.pk,innerHeight*renderer.getPixelRatio(),lum)}
+/* ---------- Sound ----------
+   Only while a snow globe is on screen. Loudness and pitch are read at the moment and thrown away; nothing is recorded or stored */
+const mic={st:null,ac:null,an:null,busy:false,at:0,nf:-60,lf:-60,hit:0,blow:0,lv:0};window.__mic=mic
+const micWant=()=>!!GB&&S.gb.mic==='on'&&(!HM||HM===5)&&!EDIT&&!asleep&&!ST&&!document.hidden
+function micOff(){mic.st?.getTracks().forEach(t=>t.stop());mic.ac?.close().catch(()=>{});mic.st=mic.ac=mic.an=null;mic.lv=0}
+async function micOpen(){if(mic.busy)return false;mic.busy=true;try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!micWant()&&!mic.force){st.getTracks().forEach(t=>t.stop());return true}const ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.3;ac.createMediaStreamSource(st).connect(an);ac.resume().catch(()=>{});Object.assign(mic,{st,ac,an,t:new Float32Array(1024),f:new Float32Array(512),nf:-60,lf:-60,blow:0,age:0});return true}catch(e){console.warn('mic',e);return false}finally{mic.busy=false}}
+async function micOn(){hold=true;let ok=true;if(window.Native?.mic)ok=await new Promise(r=>{window.__micok=r;window.Native.mic()});if(ok){mic.force=1;ok=await micOpen();mic.force=0}setTimeout(()=>{hold=false},800);if(ok){S.gb={...S.gb,mic:'on'};save()}else{say($t('마이크를 사용할 수 없습니다. 폰 설정에서 이 앱의 마이크 권한을 허용해 주세요.'));setTimeout(()=>say(''),4500)}syncModes()}
+function micWatch(now){if(now-mic.at<400)return;mic.at=now;const w=micWant();if(w&&!mic.st&&!mic.busy&&!(now<mic.wait))micOpen().then(ok=>{if(!ok)mic.wait=performance.now()+15000});else if(!w&&mic.st&&!mic.busy)micOff();if(PG==='scene'&&!$('#micon').hidden&&!mic.st)$('#micl i').style.width='0'}
+// Returns nothing; stirs the flakes. A steady noise raises the floor (nf) and is ignored, only what rises above it counts
+function micTick(dt,now){if(!mic.an)return;let rms,low;if(window.__snd){[rms,low]=window.__snd(now)}else{mic.an.getFloatTimeDomainData(mic.t);let e=0;for(const v of mic.t)e+=v*v;rms=10*Math.log10(e/mic.t.length+1e-10);mic.an.getFloatFrequencyData(mic.f);const hz=mic.ac.sampleRate/1024,band=(a,b)=>{let s=0,n=0;for(let i=Math.max(1,Math.round(a/hz));i<=b/hz;i++){s+=10**(mic.f[i]/10);n++}return 10*Math.log10(s/n+1e-12)};low=band(40,170);mic.hi=band(500,4000)}
+  const g=S.gb.ms??1,up=rms>mic.nf;mic.age=(mic.age||0)+dt;mic.nf+=(rms-mic.nf)*(1-Math.exp(-dt*(mic.age<1.2?5:up?.3:1.1)));mic.lf+=(low-mic.lf)*(1-Math.exp(-dt*(low>mic.lf?.9:1.6)))
+  const x=clamp((rms-Math.max(mic.nf,-62)-7/g)/24*g,0,1.2);mic.lv+=(x-mic.lv)*(1-Math.exp(-dt*(x>mic.lv?30:6)))
+  if(x>.02)globe.userData.stir(x*x*dt*3.4+x*dt*.35,(Math.random()-.5)*x*dt*5)
+  if(low-mic.lf>9/g&&rms>-56&&now-mic.hit>190){mic.hit=now;globe.userData.stir(.13*Math.min(1.6,g),(Math.random()<.5?-1:1)*.22)} // A beat
+  mic.blow=!window.__snd&&rms>-26&&low>mic.hi+22?mic.blow+dt:0;if(mic.blow>.18)globe.userData.stir(dt*2.6*g,dt*3.2) // Blowing into the microphone is loud and almost only low
+  if(PG==='scene'&&$('#ui').classList.contains('on'))$('#micl i').style.width=Math.min(100,mic.lv*100)+'%'}
 /* ---------- Motion mount ----------
    HM 3 preview, 4 running. Sensor values swing a two-link pendulum hanging from a strap. The angle of the strap is the G */
-const CAR0={what:'fig',ax:0,ay:0,az:0,len:.42,rope:'chain',th:1,el:1,size:1,gain:1,spd:.8,damp:1,bg:'deep',g:'on',night:'auto',lit:1.1},CP=()=>({...CAR0,...S.car}),ropeG=new T.Group(),pend=new Pend(),carQ=new T.Quaternion()
+const CAR0={what:'fig',ax:0,ay:0,az:0,len:.42,pos:null,anc:'top',ox:0,oy:.05,hx:0,hy:0,hr:1,sup:'off',rope:'chain',th:1,el:1,size:1,gain:1,spd:.8,damp:1,bg:'deep',g:'on',night:'auto',lit:1.1},CP=()=>({...CAR0,...S.car}),ropeG=new T.Group(),pend=new Pend(),carQ=new T.Quaternion()
 const V={r0:null,aM:new T.Vector3(),dev:1,still:0,aF:new T.Vector3(0,9.81,0),gx:0,gz:0,night:0,dark:0,ropeK:'',at:null,atK:'',tr:[],br:null,tap:0,gAt:0,bgK:''};let carMax={l:0,r:0,f:0,b:0};try{carMax={...carMax,...JSON.parse(localStorage.carMax||'{}')}}catch{}
-let MT='ho',cssT='';try{MT=localStorage.modeTab||'ho'}catch{}
+let MT='st',PG='home',cssT='';try{MT=localStorage.lastMode||'st'}catch{}if(!['st','car','tv','ho'].includes(MT))MT='st'
 const hangOf=()=>{const w=CP().what;return w==='all'||w==='fig'&&S.nofig!=='on'||S.objs.some(o=>o.id===w&&o.h!==1&&objs.has(o.id))?w:S.nofig!=='on'?'fig':'all'}
 function carZero(){V.r0=null;V.still=0}
-function carShow(){const w=hangOf(),all=w==='all';figG.visible=supG.visible=all||w==='fig';objG.visible=w!=='fig';for(const o of S.objs){const e=objs.get(o.id);if(e)e.g.visible=o.h!==1&&(all||w===o.id)}discP.visible=all}
+function carShow(){const w=hangOf(),all=w==='all';figG.visible=all||w==='fig';supG.visible=all||w==='fig'&&CP().sup==='on';objG.visible=w!=='fig';for(const o of S.objs){const e=objs.get(o.id);if(e)e.g.visible=o.h!==1&&(all||w===o.id)}discP.visible=all}
 // Find the highest point and attach the ring there. Coordinates are relative to turnG (mm)
 function carAttach(){
-  holoRest();const w=hangOf(),b=new T.Box3(),B=new T.Box3().makeEmpty();for(const id of items()){if(w!=='all'&&!(w==='fig'?id==='fig'||id==='sup':id===w))continue;boxOf(id,b);B.union(b)}if(B.isEmpty())B.set(new T.Vector3(-.2,0,-.2),new T.Vector3(.2,1,.2))
+  holoRest();const w=hangOf(),b=new T.Box3(),B=new T.Box3().makeEmpty();for(const id of items()){if(w!=='all'&&!(w==='fig'?id==='fig'||id==='sup'&&CP().sup==='on':id===w))continue;boxOf(id,b);B.union(b)}if(B.isEmpty())B.set(new T.Vector3(-.2,0,-.2),new T.Vector3(.2,1,.2))
   const s=Math.max(B.max.x-B.min.x,B.max.z-B.min.z)*1.1+.05,cx=(B.min.x+B.max.x)/2,cz=(B.min.z+B.max.z)/2,oz=objG.position.z,x0=(cx-s/2)*KU,z0=(cz-s/2)*KU+oz,W=s*KU,yT=figY+(B.max.y+.06)*KU,n=128,y0=figY+(B.min.y-.02)*KU,h=heights(x0,z0,W,yT,y0,n);let m=-1e9,k=0,x=0,z=0;for(const v of h)m=Math.max(m,v)
   if(m>-1e8){for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(h[j*n+i]>m-.018*KU){k++;x+=i+.5;z+=j+.5}x=x0+x/k/n*W;z=z0+z/k/n*W}else{m=yT-.06*KU;x=cx*KU;z=cz*KU+oz}
   V.at={x,y:m,z,lo:figY+B.min.y*KU,w:(B.max.x-B.min.x)*KU,d:(B.max.z-B.min.z)*KU}}
@@ -855,34 +875,39 @@ const sky=(k)=>{const c=(k==='none'?['#000','#000']:POPC[k]||POPC.deep),e=docume
 function carFrame(t,dt,now){
   const c=CP(),run=HM===4;for(const g of HIDE)g.visible=false;boxG.visible=globeP.visible=false;$('#vig').hidden=true;$('#veil').style.opacity=veil=0;renderer.clippingPlanes=[];scene.fog=null;objG.position.y=figY;if(leaves.length)doorT=1
   if(V.bgK!==c.bg){V.bg?.dispose();V.bg=c.bg==='none'?null:sky(c.bg);V.bgK=c.bg}scene.background=V.bg
-  const ak=[mkey,KU.toFixed(2),figY.toFixed(1),S.yaw,F().sup,SP?.top,JSON.stringify(S.objs),S.nofig,hangOf(),S.gx,S.gz,S.gy,F().fy].join();carShow();ropeG.visible=true;if(ak!==V.atK){V.atK=ak;setDisc();if(disc)disc.position.y=figY;carAttach();V.ropeK=''}
+  const ak=[mkey,KU.toFixed(2),figY.toFixed(1),S.yaw,F().sup,SP?.top,JSON.stringify(S.objs),S.nofig,hangOf(),c.sup,S.gx,S.gz,S.gy,F().fy].join();carShow();ropeG.visible=true;if(ak!==V.atK){V.atK=ak;setDisc();if(disc)disc.position.y=figY;carAttach();V.ropeK=''}
   readMotion()
   // Zero point: first the current gravity, then small corrections whenever the phone has clearly been still for over 2 seconds
   if(!V.r0){let g=null;try{g=window.Native.gravity()}catch{}V.r0=new T.Vector3();if(g&&mo.ok)V.r0.fromArray(g.split(',').map(Number));if(!(V.r0.length()>5))V.r0.copy(mo.a);V.aM.copy(mo.a)}
   const ke=1-Math.exp(-dt/.7);V.aM.lerp(mo.a,ke);V.dev+=(v1.copy(mo.a).sub(V.aM).length()-V.dev)*ke;V.still=V.dev<.12&&mo.w.length()<.03&&Math.abs(V.aM.length()-9.81)<.35?V.still+dt:0;if(V.still>2)V.r0.lerp(V.aM,1-Math.exp(-dt*1.2))
   carQ.setFromUnitVectors(v1.copy(V.r0).normalize(),Y);v2.copy(mo.a).applyQuaternion(carQ);const mute=now<V.mute,Q=V.q??=[];Q.push([now,v2.x,v2.y,v2.z,v3.copy(mo.w).applyQuaternion(carQ).y]);while(Q.length>1&&Q[1][0]<=now-50)Q.shift();if(mute){const k=Q[0];for(const e of Q)for(let i=1;i<5;i++)e[i]=V.calm?.[i]??k[i]}else V.calm=Q[0];const sn=Q[0],wy=sn[4];V.aF.lerp(v2.set(sn[1],sn[2],sn[3]),1-Math.exp(-dt*38)) // Engine vibration is filtered at 6 Hz
   // Screen layout
-  const u=$('#ui').classList.contains('on')&&HM===3,f=u?free():{t:0,b:innerHeight},mm=G.H/innerHeight,side=u&&innerWidth>innerHeight,lw=Math.max(110,(innerWidth-460)/2),W=side?lw*mm:G.W,H=(side?innerHeight:f.b-f.t)*mm,X0=side?(lw/2-innerWidth/2)*mm:0,Yt=(innerHeight/2-(side?0:f.t))*mm
-  const hb=V.at.y-V.at.lo,body=Math.min(H*.96,Math.min(H*(G.W<G.H?.47:.56),W*.7*hb/Math.max(V.at.w,V.at.d*.8,1))*c.size),k=body/hb,Lv=Math.max((H-body)*c.len+3,H*.03),L1=Math.max(8,Lv,body*.3),top=Yt+3+L1-Lv,unit1=clamp(body*.019,.4,3)*c.th,L2=body*.5,hw=Math.max(V.at.w*k/2,5)
+  const u=$('#ui').classList.contains('on')&&HM===3,f=u?{...free(),t:0}:{t:0,b:innerHeight},mm=G.H/innerHeight,side=u&&innerWidth>innerHeight,lw=Math.max(110,(innerWidth-460)/2),W=side?lw*mm:G.W,H=(side?innerHeight:f.b-f.t)*mm,X0=side?(lw/2-innerWidth/2)*mm:0,Yt=(innerHeight/2-(side?0:f.t))*mm
+  const hb=V.at.y-V.at.lo,body=Math.min(H*(G.W<G.H?.47:.56),W*.7*hb/Math.max(V.at.w,V.at.d*.8,1))*c.size,k=body/hb,unit1=clamp(body*.019,.4,3)*c.th,L2=body*.5
+  // The figure's place is set by the middle of its body (1 top of the area, 0 middle, -1 bottom edge). The strap takes whatever length that needs
+  const anc=c.anc==='cam'&&(G.W>G.H||G.camY<0)?'top':c.anc,rr=anc==='cam'?3.1*c.hr:1.5*c.hr,pos=V.pos=c.pos??clamp(1-2*((H-body)*c.len+body/2)/H,-1,1),AX=anc==='cam'?G.camX+c.hx:anc==='own'?X0+c.ox*W:X0,A0y=anc==='cam'?G.camY-c.hy-rr:anc==='own'?Yt-c.oy*H-rr:Yt+3
+  let head=Math.min(Yt+(H/2)*(pos-1)+body/2,Yt+Math.max(0,body-H)),top=A0y;if(anc==='top')top=Math.max(A0y,head+Math.max(8,body*.3));else head=Math.min(head,A0y-Math.max(6,body*.09))
+  const L1=top-head,hw=Math.max(V.at.w*k/2,5)
   const pl=V.pull,hd=V.hold,o={kind:c.rope,el:c.el,gain:c.gain,spd:c.spd,damp:c.damp*1.15,mute,turn:V.turn,r:body*.075/1000,hold:hd,pull:pl&&{u:pl.u,s:clamp((now-pl.t0)/150,.05,1),x:pl.x,y:Math.min(pl.y,-(L1*.12+L2*pl.u*.7)/1000),z:pl.z}};if(q.has('still')&&window.__mo==null)o.spd=1;pend.step(V.aF.toArray(),wy,Math.min(dt,.1),L1/1000,L2/1000,o)
-  const rk=[c.rope,L1.toFixed(1),unit1.toFixed(2)].join();if(rk!==V.ropeK){wipe(ropeG);ropeG.add(makeRope(c.rope,L1,unit1));V.ropeK=rk}
+  const rk=[c.rope,L1.toFixed(1),unit1.toFixed(2),anc,rr.toFixed(2)].join();if(rk!==V.ropeK){wipe(ropeG);ropeG.add(makeRope(c.rope,L1,unit1));if(anc!=='top')ropeG.add(makeAnchor(anc,rr,unit1));V.ropeK=rk}
+  if(ropeG.children[1])ropeG.children[1].userData.lean(pend.n[1])
   const E=450,P1=v1.fromArray(pend.p).multiplyScalar(1000);world.position.set(0,0,0);world.quaternion.identity();scene.environmentRotation.set(0,0,0)
-  ropeG.position.set(X0,top,0);ropeG.quaternion.identity()
+  ropeG.position.set(AX,top,0);ropeG.quaternion.identity()
   // Body: put its ring at the end of the strap and align it with the pendulum
-  const B=v3.fromArray(pend.q).sub(e1.fromArray(pend.p)).negate().normalize();turnG.scale.setScalar(k);turnG.quaternion.setFromUnitVectors(Y,B).multiply(q1.setFromAxisAngle(Y,pend.tw));ropeG.children[0].userData.bend(pend.n,pend.tw,q2.setFromUnitVectors(Y,B));const A0=p1.set(V.at.x+c.ax*KU,V.at.y+c.ay*KU,V.at.z+c.az*KU).multiplyScalar(k).applyQuaternion(turnG.quaternion);turnG.position.set(X0+P1.x-A0.x,top+P1.y-A0.y,P1.z-A0.z)
+  const B=v3.fromArray(pend.q).sub(e1.fromArray(pend.p)).negate().normalize();turnG.scale.setScalar(k);turnG.quaternion.setFromUnitVectors(Y,B).multiply(q1.setFromAxisAngle(Y,pend.tw));ropeG.children[0].userData.bend(pend.n,pend.tw,q2.setFromUnitVectors(Y,B));const A0=p1.set(V.at.x+c.ax*KU,V.at.y+c.ay*KU,V.at.z+c.az*KU).multiplyScalar(k).applyQuaternion(turnG.quaternion);turnG.position.set(AX+P1.x-A0.x,top+P1.y-A0.y,P1.z-A0.z)
   // Light and night brightness
   if(mo.lux>=0)V.dark=clamp(V.dark+(mo.lux<14?dt:mo.lux>32?-dt:0),0,3);const nt=c.night==='on'||c.night==='auto'&&V.dark>=2.8?1:c.night==='auto'&&V.dark>.2&&V.night>.5?1:0;V.night+=(nt-V.night)*(1-Math.exp(-dt*1.2));const nv=run?(nt?.06:-1):-1;if(nv!==V.br){V.br=nv;try{window.Native.bright(nv)}catch{}}
-  lights(t);const K=c.lit*(1-.55*V.night),mid=v1.set(X0,top-L1-body/2,0);for(const l of[key,rim]){l.position.sub(l.target.position).add(mid);l.target.position.copy(mid)}key.intensity*=K;rim.intensity*=K;fill.color.set('#fff');fill.position.set(G.H*3,G.H,G.H*8);fill.intensity=.4*K*S.light;envMap('case').then(t=>{if(HM===3||HM===4)scene.environment=t}).catch(()=>{});scene.environmentIntensity=.7*(moods[S.mood]?.amb??1)*S.light*K;scene.backgroundIntensity=S.bg*(1-.75*V.night)
+  lights(t);const K=c.lit*(1-.55*V.night),mid=v1.set(AX,top-L1-body/2,0);for(const l of[key,rim]){l.position.sub(l.target.position).add(mid);l.target.position.copy(mid)}key.intensity*=K;rim.intensity*=K;fill.color.set('#fff');fill.position.set(G.H*3,G.H,G.H*8);fill.intensity=.4*K*S.light;envMap('case').then(t=>{if(HM===3||HM===4)scene.environment=t}).catch(()=>{});scene.environmentIntensity=.7*(moods[S.mood]?.amb??1)*S.light*K;scene.backgroundIntensity=S.bg*(1-.75*V.night)
   const sc=key.shadow.camera,r=Math.max(body,G.W)*.8;if(Math.abs(sc.right-r)>1){sc.left=sc.bottom=-r;sc.right=sc.top=r;sc.far=G.H*8;sc.updateProjectionMatrix()}
   fires(t,dt);FP[3]=0;for(const o of S.objs){const f=objs.get(o.id)?.fire;if(f)f.userData.glow.visible=false}disc?.userData.tick?.(t);world.updateMatrixWorld();ev.x=ev.y=0;ev.z=450;animate(t,dt,eye,true)
   const n=9,s=n/E;cam.position.set(0,0,E);cam.near=n;cam.far=3000;cam.projectionMatrix.makePerspective(-G.W/2*s,G.W/2*s,G.H/2*s,-G.H/2*s,n,3000);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();composer?composer.render():renderer.render(scene,cam)
-  V.scr={X0,top,hw,L2,body}
+  V.scr={X0:AX,top,hw,L2,body}
   carG(dt,now,c,run);if(run){idle=touchAt=now;$('#hback').hidden=now>V.tap}
   if(u)$('#st').textContent=mo.ok?$t('동적 거치 미리보기 · 폰을 흔들거나 피규어를 잡아끌어 보세요.'):$t('동적 거치 미리보기 · 피규어를 잡아끌어 보세요.')}
 // Direction of the lean (opposite to the car's acceleration). Brief shocks such as speed bumps are left out of the records
 function carG(dt,now,c,run){const e=1-Math.exp(-dt*7);V.gx+=(-V.aF.x/9.81-V.gx)*e;V.gz+=(V.aF.z/9.81-V.gz)*e
-  if(run&&mo.ok&&now-V.runAt>3000){const m=carMax,a=m.l+m.r+m.f+m.b;m.l=Math.max(m.l,-V.gx);m.r=Math.max(m.r,V.gx);m.f=Math.max(m.f,V.gz);m.b=Math.max(m.b,-V.gz);if(m.l+m.r+m.f+m.b>a+.004)V.dirty=1;if(V.dirty&&now-(V.saved||0)>2000){V.saved=now;V.dirty=0;try{localStorage.carMax=JSON.stringify(m)}catch{}}}
-  const el=$('#gm');el.hidden=c.g!=='on';if(el.hidden||now-V.gAt<45)return;V.gAt=now;el.classList.toggle('low',HM===3);const cv=el.querySelector('canvas'),x=cv.getContext('2d'),R=cv.width/2,q=R*.9,mx=.8,P=(a,b)=>[R+clamp(a/mx,-1,1)*q,R-clamp(b/mx,-1,1)*q];x.clearRect(0,0,R*2,R*2)
+  if(run&&mo.ok&&now-V.runAt>3000&&!(now<V.noRec)){const m=carMax,a=m.l+m.r+m.f+m.b;m.l=Math.max(m.l,-V.gx);m.r=Math.max(m.r,V.gx);m.f=Math.max(m.f,V.gz);m.b=Math.max(m.b,-V.gz);if(m.l+m.r+m.f+m.b>a+.004)V.dirty=1;if(V.dirty&&now-(V.saved||0)>2000){V.saved=now;V.dirty=0;try{localStorage.carMax=JSON.stringify(m)}catch{}}}
+  const el=$('#gm');el.hidden=c.g!=='on';if(el.hidden||now-V.gAt<45)return;V.gAt=now;{const s=V.scr,b=el.getBoundingClientRect(),m=G.H/innerHeight,f=450/(450-pend.q[2]*1000),x=(s.X0+pend.q[0]*1000)*f/m+innerWidth/2,y=innerHeight/2-(s.top+pend.q[1]*1000)*f/m,rx=s.hw/m,ry=s.body/2/m;el.style.opacity=x+rx>b.left&&x-rx<b.right&&y-ry<b.bottom&&y+ry>b.top?.4:1}const cv=el.querySelector('canvas'),x=cv.getContext('2d'),R=cv.width/2,q=R*.9,mx=.8,P=(a,b)=>[R+clamp(a/mx,-1,1)*q,R-clamp(b/mx,-1,1)*q];x.clearRect(0,0,R*2,R*2)
   x.fillStyle='#0008';x.beginPath();x.arc(R,R,R,0,7);x.fill();x.strokeStyle='#ffffff40';x.lineWidth=2;for(const g of[.2,.4,.6,.8]){x.beginPath();x.arc(R,R,q*g/mx,0,7);x.stroke()}x.beginPath();x.moveTo(R-q,R);x.lineTo(R+q,R);x.moveTo(R,R-q);x.lineTo(R,R+q);x.stroke()
   x.strokeStyle='#ff9f45';x.lineWidth=3;x.beginPath();x.moveTo(...P(-carMax.l,0));x.lineTo(...P(0,carMax.f));x.lineTo(...P(carMax.r,0));x.lineTo(...P(0,-carMax.b));x.closePath();x.stroke()
   V.tr.push([V.gx,V.gz]);if(V.tr.length>22)V.tr.shift();V.tr.forEach((p,i)=>{x.globalAlpha=i/40;x.fillStyle='#7fd4ff';x.beginPath();x.arc(...P(...p),R*.07,0,7);x.fill()});x.globalAlpha=1;x.fillStyle='#fff';x.beginPath();x.arc(...P(V.gx,V.gz),R*.1,0,7);x.fill()
@@ -900,7 +925,7 @@ function viewFrame(t,dt,now){
   // Scale at which the stage fills the screen
   const k=[now-TV.fit<400?1:0];if(!k[0]||!TV.box){TV.fit=now;const b=new T.Box3(),B=new T.Box3().makeEmpty();let r=.1;if(GB){B.min.y=-GB.b.h*(GB.b.nm?.07:.05);B.max.y=GB.c+GB.R;r=Math.max(GB.R,GB.Rb)}else{for(const id of items()){if(id==='piv')continue;boxOf(id,b);if(b.isEmpty())continue;B.min.y=Math.min(B.min.y,b.min.y);B.max.y=Math.max(B.max.y,b.max.y);if(id==='fig'||id==='sup'||S.nofig==='on')r=Math.max(r,(b.max.x-b.min.x)/2+Math.abs((b.max.x+b.min.x)/2-c[0]))}const s=discSpec();if(s){r=Math.max(r,s.R);B.min.y=Math.min(B.min.y,-discH(s.b))}}if(!(B.max.y>B.min.y)){B.min.y=0;B.max.y=1}TV.box=[B.min.y,B.max.y,r]}
   const[y0,y1,r]=TV.box,mid=figY+(y0+y1)/2*KU,u=$('#ui').classList.contains('on'),f=u?free():{t:0,b:innerHeight},mm=G.H/innerHeight,side=u&&innerWidth>innerHeight,lw=Math.max(110,(innerWidth-460)/2),W=side?lw*mm:G.W,H=(f.b-f.t)*mm,m=Math.min(H*.84/((y1-y0)*KU),W*.92/(r*2*KU))*TV.cz,ox=side?(lw/2-innerWidth/2)*mm:0,oy=(innerHeight/2-(f.t+f.b)/2)*mm-(u?0:H*.02)
-  const E=Math.max(620,r*KU*3),p=TV.cy*D,n=20,q=n/E;cam.position.set(T0[0],mid+Math.sin(p)*E,T0[1]+Math.cos(p)*E);cam.up.set(0,1,0);cam.lookAt(T0[0],mid,T0[1]);cam.near=n;cam.far=2e4;const X=ox+TV.cx,Q=oy+TV.cv;cam.projectionMatrix.makePerspective((-G.W/2-X)/m*q,(G.W/2-X)/m*q,(G.H/2-Q)/m*q,(-G.H/2-Q)/m*q,n,2e4);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld()
+  const E=Math.max(620,r*KU*3),p=TV.cy*D,n=20,q=n/E;cam.position.set(T0[0],mid+Math.sin(p)*E,T0[1]+Math.cos(p)*E);cam.up.set(0,1,0);cam.lookAt(T0[0],mid,T0[1]);cam.near=n;cam.far=2e4;const X=ox+TV.cx,Q=oy+TV.cv+(GB?(S.gb.py||0)*H/2:0);cam.projectionMatrix.makePerspective((-G.W/2-X)/m*q,(G.W/2-X)/m*q,(G.H/2-Q)/m*q,(-G.H/2-Q)/m*q,n,2e4);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld()
   world.updateMatrixWorld();ev.x=cam.position.x;ev.y=cam.position.y;ev.z=cam.position.z;if(scene.fog){scene.fog.near=1e5;scene.fog.far=2e5}lights(t);fires(t,dt);disc?.userData.tick?.(t);animate(t,dt,eye,true);composer?composer.render():renderer.render(scene,cam)
   if(pv)idle=touchAt=now;$('#hback').hidden=!(pv&&now<TV.tap);if(u)$('#st').textContent=$t('터치 감상 미리보기 · 화면을 손으로 돌려 보세요.')}
 // Draw only the 7 mm around the finger, very small, and return the nearest point touched (mm). null if nothing was touched
@@ -944,9 +969,9 @@ function frame(now){
   if(seen){const A=face.an;if(!A||Math.hypot(face.x-A[0],face.y-A[1])>6||Math.abs(face.z-A[2])>A[2]*.03){face.an=[face.x,face.y,face.z];face.mv=now}if(now-face.mv<45000&&face.z<1500)idle=now}
   if(!camLive()&&lm&&!asleep)idle=now // A dead camera does not mean the viewer has left
   const T0=S.slpT*1000,uiOn=$('#ui').classList.contains('on'),left=T0-(now-(uiOn?Math.max(idle,touchAt+30000):Math.max(idle,touchAt))),z=T0>0&&left<=0&&(!!lm||bootSleep)&&!q.has('nosleep')
-  if(z!==asleep){asleep=z;if(z){$('#ui').classList.remove('on');for(const i of['#num','#nm','#dlg'])$(i).classList.remove('on')}sleepAt=bootSleep?now-bootSleep:now;bootSleep=0;$('#sleep').classList.toggle('on',z);clearTimeout(window.nz);window.nz=setTimeout(()=>{try{window.Native.sleep(z)}catch{}},z?4000:0)}
-  if(uiOn&&!$('#t-sc').hidden&&now-leftAt>400){leftAt=now;$('#slpleft').textContent=!T0?'':!lm?$t('얼굴 인식이 준비되면 시작됩니다.'):left>T0-1500?$t('얼굴이 보여 화면을 켜 두고 있습니다.'):$t('얼굴이 보이지 않습니다 · {0}초 뒤 화면이 꺼집니다.',Math.ceil(left/1000))}
-  wantFast();if(HM&&M&&!EDIT){if(noCam()||!asleep){(HM===5?viewFrame:HM>2?carFrame:holoFrame)(now/1000,dt,now);fr=face.n=0;fT=now;slow=0;was=0;window.__ok=!!M;if(noCam())return;if(!asleep)return}}
+  if(z!==asleep){asleep=z;if(z){$('#ui').classList.remove('on');for(const i of['#num','#nm','#dlg','#xp','#pw'])$(i).classList.remove('on')}sleepAt=bootSleep?now-bootSleep:now;bootSleep=0;$('#sleep').classList.toggle('on',z);clearTimeout(window.nz);window.nz=setTimeout(()=>{try{window.Native.sleep(z)}catch{}},z?4000:0)}
+  if(uiOn&&PG==='app'&&now-leftAt>400){leftAt=now;$('#slpleft').textContent=!T0?'':!lm?$t('얼굴 인식이 준비되면 시작됩니다.'):left>T0-1500?$t('얼굴이 보여 화면을 켜 두고 있습니다.'):$t('얼굴이 보이지 않습니다 · {0}초 뒤 화면이 꺼집니다.',Math.ceil(left/1000))}
+  wantFast();micWatch(now);if(HM&&M&&!EDIT){if(noCam()||!asleep){(HM===5?viewFrame:HM>2?carFrame:holoFrame)(now/1000,dt,now);fr=face.n=0;fT=now;slow=0;was=0;window.__ok=!!M;if(noCam())return;if(!asleep)return}}
   if(asleep&&priv&&now-sleepAt>4000&&!relocking)relock()
   if(asleep&&now-sleepAt>64000&&!quitting&&!priv){quitting=true;save();try{window.Native.quit()}catch{}} // Quit after one more minute in the dark
   if(asleep&&now-sleepAt>4200)return
@@ -966,7 +991,7 @@ function frame(now){
   if(veil>.995&&!ui&&!q.has('draw')){window.__veil=veil;requestIdle(now);return}
   if(gate){const here=now-face.at<(face.vis>.9?900:300)&&face.vis>.25;if(here&&!gate0)doorHand=null;gate0=here;moveDoor(q.has('doorT')?(doorT=+q.get('doorT')):doorHand!==null?doorHand:ui||!lm||!camLive()||!face.ever||S.fade==='off'||here?1:S.fade==='soft'?.3:0,dt)}
   attitude(now,dt);popTurn();lights(t);fires(t,dt);world.updateMatrixWorld()
-  if(GB)globeTick(t,dt,now);else if(globeP.visible)globeP.visible=false;disc?.userData.tick?.(t);animate(t,dt,eye,seen||!!fixed);seeThrough(dt);view()
+  if(GB)globeTick(t,dt,now);else if(globeP.visible||liftM)setGlobe();disc?.userData.tick?.(t);animate(t,dt,eye,seen||!!fixed);seeThrough(dt);view();if(shiftY()){cam.projectionMatrix.elements[9]-=shiftY();cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()} // Move the whole picture, so the globe keeps standing on its floor
   if(S.move==='on')for(const p of parts)p.userData.tick(t);else if(!parts.t){parts.t=1;for(const p of parts)p.userData.tick(3)}
   composer?composer.render():renderer.render(scene,cam)
   fr++;if(now-fT>500){const fps=Math.round(fr*1000/(now-fT)),tf=Math.round(face.n*1000/(now-fT));
@@ -977,7 +1002,7 @@ function frame(now){
       else if(!was&&slow>7){slow=0;if(level<PR.length-1){was={f:fps,n:0};setQ(level+1)}else slow=-1e9}}
     fr=face.n=0;fT=now
     if($('#ui').classList.contains('on'))$('#st').textContent=(trackErr||(lm&&!camLive()?$t('카메라 다시 연결 중'):!lm?fails?$t('얼굴 추적 다시 시작 중'):$t('얼굴 인식 준비 중'):seen?$t('얼굴 인식 중')+(face.edge?.[0]<.1?' '+{top:$t('(카메라 위쪽 끝)'),bottom:$t('(카메라 아래쪽 끝)'),side:$t('(카메라 옆쪽 끝)')}[face.edge[1]]:'')+' · '+$t('거리 {0}cm',Math.round(face.z/10)):$t('얼굴을 찾는 중')))+' · '+$t('자세 {0}',S.space!=='pop'&&S[tiltK()]==='off'?$t('꺼짐'):pose)+' · '+$t('화면 {0}fps · 추적 {1}회/초 ({2}ms)',fps,tf,Math.round(face.ms))+(fails?' · '+$t('복구 {0}',fails):'')+(M?' · '+$t('{0}천 면',Math.round((M.tris+[...objs.values()].reduce((a,e)=>a+e.tri,0))/1000)):'')+(level?' · '+$t('화질 -{0}',level):'')+' · v'+VER
-    if(!$('#t-sc').hidden&&$('#ui').classList.contains('on'))sensorText()}
+    if(PG==='app'&&$('#ui').classList.contains('on'))sensorText()}
   window.__ok=!!M;window.__face=face;window.__fails=fails;window.__veil=veil;window.__eye=eye
 }
 const f1=v=>(v>=0?'+':'')+(+v).toFixed(1);let snN=0,snT=0
@@ -988,6 +1013,7 @@ function layout(){geometry();renderer.setPixelRatio(Math.min(devicePixelRatio,PR
 addEventListener('resize',layout);window.relayout=layout
 
 /* ---------- Settings panel ---------- */
+const switches=[...document.querySelectorAll('.r>.s')].filter(e=>{const b=[...e.children];return b.length===2&&b.some(x=>x.dataset.v==='on'&&x.textContent==='켜기')&&b.some(x=>x.dataset.v==='off')});for(const e of switches){e.classList.add('sw');e.parentNode.classList.add('swr');e.setAttribute('role','switch');e.tabIndex=0;const f=()=>{const on=e.querySelector('[data-v=on]').classList.contains('on');e.classList.toggle('is',on);e.setAttribute('aria-checked',on)};new MutationObserver(f).observe(e,{subtree:true,attributes:true,attributeFilter:['class'],childList:false});f();e.addEventListener('click',x=>{if(x.target===e)e.querySelector(e.classList.contains('is')?'[data-v=off]':'[data-v=on]').click()})}
 const pc=v=>Math.round(v*100)+'%',dg=v=>(v>0?'+':'')+v+'°',fmt={lampb:pc,zoom:v=>+v===0?$t('고정'):v>0?$t('커짐 {0}',v):$t('창문 {0}',-v),light:pc,rim:pc,bg:pc,blur:pc,laz:dg,lel:dg,temp:v=>+v===0?$t('기본'):v>0?$t('따뜻 {0}',v):$t('차갑 {0}',-v),gain:v=>Math.round(v*100)+'%',yaw:v=>v+'°',dist:v=>Math.round(v*100)+'%',size:v=>Math.round(v*100)+'%',imt:pc,wide:v=>$t('{0}배',(+v).toFixed(1)),deep:v=>$t('{0}배',(+v).toFixed(1)),vgw:pc,vgd:pc,acs:pc,acw:pc,acp:pc,slw:pc,slz:v=>v+'mm',...Object.fromEntries(['bez','bzt','bzb','bzr'].map(k=>[k,v=>(+v).toFixed(1)+'mm'])),dep:v=>+v===0?$t('유리'):v<0?$t('안쪽 {0}',-v):$t('앞 {0}',v),over:v=>v+'mm',kv:pc,kh:pc,psl:pc,dark:pc,dark2:pc,pang:dg,pfol:pc,persp:pc,pspd:pc,peye:v=>(v>0?'+':'')+v+'mm',ppx:v=>(v>0?'+':'')+v+'mm',ppy:v=>(v>0?'+':'')+v+'mm',popd:pc,popf:pc,popsh:pc,popsf:v=>(+v).toFixed(1),inch:v=>(+v).toFixed(1)+'″'}
 const ffmt=(k,v)=>k==='syaw'?dg(+v):['fy','fz','fx'].includes(k)?(v>0?'+':'')+Math.round(v*100):pc(v)
 function sync(){
@@ -1072,8 +1098,7 @@ document.querySelectorAll('input[data-h]').forEach(i=>i.oninput=()=>{const k=i.d
 document.querySelectorAll('#hone [data-son]').forEach(b=>b.onclick=()=>{HL.sp[hsel]={...HL.sp[hsel],on:+b.dataset.son};hsave();syncHolo()});document.querySelectorAll('#hone [data-sd]').forEach(b=>b.onclick=()=>{HL.sp[hsel]={...HL.sp[hsel],d:+b.dataset.sd};hsave();syncHolo()})
 for(const c of['s','h']){const root=$('#rb-'+c);root.querySelectorAll('.s[data-rb] button').forEach(b=>b.onclick=()=>rbSet(c,b.parentNode.dataset.rb,b.dataset.v));root.querySelectorAll('input[data-rb]').forEach(i=>i.oninput=()=>rbSet(c,i.dataset.rb,+i.value));root.querySelector('.rbn').onclick=()=>askName(rbFor(c).rb?.nm||'',v=>rbSet(c,'nm',v));root.querySelector('.rbx').onclick=()=>rbSet(c,'nm','')}
 $('#hpv').onclick=()=>{pv=true;$('#ui').classList.remove('on');setHolo(1);$('#hback').hidden=false}
-$('#hback').onclick=()=>{if(HM===4){leaveHolo();return}pv=false;if(HM===5)camOn();$('#hback').hidden=true;$('#ui').classList.add('on')}
-$('#hgo').onclick=()=>setHolo(2)
+$('#hback').onclick=()=>{page('home');if(HM===4){leaveHolo();return}pv=false;if(HM===5)camOn();$('#hback').hidden=true;$('#ui').classList.add('on')}
 $('#hedit').onclick=()=>{EDH=true;if(HL.cen!=='own'){const p=pivot();HL.cx=+p[0].toFixed(3);HL.cz=+p[1].toFixed(3)}setHolo(0);sel='piv';setEdit(true);setTimeout(()=>EDIT&&setView('top'),60)}
 $('#hreset').onclick=()=>{HL=hfresh();hsave();syncHolo()}
 $('#hsave').onclick=()=>busy(async()=>{const L=priv?vs:scenes,o=L.find(o=>o.id===openId);if(!o){const n=await capture();curScene=n.id;if(priv){await saveHidden(n);priv.id=openId=n.id}else{scenes.push(n);setOpen(n.id);await saveScenes()}mark();hmark();drawScenes();toast($t('새 씬으로 저장했습니다.'));return}
@@ -1082,30 +1107,48 @@ $('#hpadd').onclick=()=>askName($t('내 회전 {0}',hpre.length+1),v=>{hpre.push
 $('#hpdel').onclick=()=>{if(!hpArm){hpArm=1;$('#hpdel').textContent=$t('한 번 더 누르면 삭제');return}hpre=hpre.filter(p=>pkey(p[1])!==pkey(HL));try{localStorage.hpre=JSON.stringify(hpre)}catch{}syncHolo()}
 {const h=$('#hl');let t=0;h.onpointerdown=e=>{e.preventDefault();if(holoG<-.75)return;clearTimeout(t);t=setTimeout(leaveHolo,holoG||!window.Native?0:1300)};h.onpointerup=h.onpointercancel=()=>{if(!holoG&&window.Native)clearTimeout(t)}} // Does not react to touch while face down. Without a sensor, a long press leaves the mode
 /* ---------- Modes: motion mount and snow globe settings ---------- */
-function setMT(m){MT=m;try{localStorage.modeTab=m}catch{}document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));for(const k of['ho','car','gl','tv'])$('#m-'+k).hidden=k!==m}
-document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{setMT(b.dataset.v);$('#ui').scrollTop=0})
-const cfmt={th:pc,el:pc,len:pc,size:pc,ax:v=>(v>0?'+':'')+Math.round(v*100),ay:v=>(v>0?'+':'')+Math.round(v*100),az:v=>(v>0?'+':'')+Math.round(v*100),gain:pc,spd:pc,damp:pc,lit:pc},gfmt={sc:pc,rm:pc,n:pc,sp:pc,sz:pc,gl:pc}
-function syncModes(){const c=CP(),o={...GB0,...S.gb};$('#celr').hidden=c.rope!=='cord';document.querySelectorAll('.s[data-car] button').forEach(b=>b.classList.toggle('on',c[b.parentNode.dataset.car]===b.dataset.v));document.querySelectorAll('input[data-car]').forEach(i=>{const k=i.dataset.car;i.value=c[k];i.parentNode.querySelector('output').textContent=cfmt[k](c[k])})
+function setMT(m){MT=m;document.querySelectorAll('#modes .mt').forEach(b=>b.classList.toggle('on',b.dataset.v===m));for(const k of['st','car','tv','ho'])$('#m-'+k).hidden=k!==m}
+document.querySelectorAll('#modes .mt').forEach(b=>b.onclick=()=>{setMT(b.dataset.v);$('#ui').scrollTop=0})
+const sg=v=>(v>0?'+':'')+(+v).toFixed(1)+'mm',cfmt={pos:v=>(v>0?'+':'')+Math.round(v*100),ox:v=>(v>0?'+':'')+Math.round(v*100),oy:pc,hx:sg,hy:sg,hr:pc,th:pc,el:pc,size:pc,ax:v=>(v>0?'+':'')+Math.round(v*100),ay:v=>(v>0?'+':'')+Math.round(v*100),az:v=>(v>0?'+':'')+Math.round(v*100),gain:pc,spd:pc,damp:pc,lit:pc},gfmt={py:v=>(v>0?'+':'')+Math.round(v*100),ms:pc,sc:pc,rm:pc,n:pc,sp:pc,sz:pc,gl:pc}
+function syncModes(){const c=CP(),o={...GB0,...S.gb};$('#celr').hidden=c.rope!=='cord';document.querySelectorAll('.s[data-car] button').forEach(b=>b.classList.toggle('on',c[b.parentNode.dataset.car]===b.dataset.v));document.querySelectorAll('input[data-car]').forEach(i=>{const k=i.dataset.car,v=k==='pos'?+(c.pos??V.pos??.09).toFixed(2):c[k];i.value=v;i.parentNode.querySelector('output').textContent=cfmt[k](v)});document.querySelectorAll('[data-anc]').forEach(e=>e.hidden=!e.dataset.anc.split(' ').includes(c.anc));$('#ancn').hidden=c.anc!=='cam';$('#csup').hidden=!SP||hangOf()!=='fig';$('#micon').hidden=o.mic!=='on'
   document.querySelectorAll('.s[data-gb] button').forEach(b=>b.classList.toggle('on',String(o[b.parentNode.dataset.gb])===b.dataset.v));document.querySelectorAll('input[data-gb]').forEach(i=>{const k=i.dataset.gb;i.value=o[k];i.parentNode.querySelector('output').textContent=gfmt[k](o[k])});$('#gbon').hidden=o.on!=='on'
   const w=hangOf(),mk=(n,i)=>{const b=document.createElement('button');b.textContent=n;b.className=i===w?'on':'';b.onclick=()=>{S.car={...S.car,what:i};save();syncModes()};return b};$('#hang').replaceChildren(...(S.nofig==='on'?[]:[mk($t('피규어'),'fig')]),mk($t('무대 전체'),'all'),...S.objs.filter(o=>o.h!==1).map(o=>mk($n(o.n),o.id)));recText()}
-const recText=()=>{const m=carMax;$('#grec').textContent=m.l+m.r+m.f+m.b>.02?$t('최고 기록 · 왼쪽 쏠림 {0}G · 오른쪽 쏠림 {1}G · 앞 쏠림(브레이크) {2}G · 뒤 쏠림(가속) {3}G',...[m.l,m.r,m.f,m.b].map(v=>v.toFixed(2))):$t('아직 주행 기록이 없습니다.')}
-document.querySelectorAll('.s[data-car] button').forEach(b=>b.onclick=()=>{S.car={...S.car,[b.parentNode.dataset.car]:b.dataset.v};save();syncModes()})
-document.querySelectorAll('input[data-car]').forEach(i=>i.oninput=()=>{const k=i.dataset.car;S.car={...S.car,[k]:+i.value};save();i.parentNode.querySelector('output').textContent=cfmt[k](+i.value)})
-const gbSet=(k,v,q)=>{S.gb={...S.gb,[k]:v};save();if(k==='on'||k==='sc'||k==='rm'){placeFigure();if(k==='on')layout();else if(!HM)setGlobe()}else if(!q)syncModes()}
+const recText=()=>{const m=carMax;$('#grec').textContent=m.l+m.r+m.f+m.b>.02?$t('최고 기록 · 왼쪽 쏠림 {0}G · 오른쪽 쏠림 {1}G · 앞 쏠림(브레이크) {2}G · 뒤 쏠림(가속) {3}G',...[m.l,m.r,m.f,m.b].map(v=>v.toFixed(2))):$t('아직 주행 기록이 없습니다.');const L=carLog.map(o=>{const p=document.createElement('p');p.textContent=$t('{0} · 횡G {1} ({2})',new Date(o.t).toLocaleString(lang(),{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),Math.max(o.l,o.r).toFixed(2),o.l>o.r?$t('왼쪽'):$t('오른쪽'));return p});if(L.length){const h=document.createElement('p');h.textContent=$t('지난 기록');L.unshift(h)}$('#glog').replaceChildren(...L)}
+const carSet=(k,v)=>{const o={...S.car,[k]:v};if(k!=='pos'&&o.pos==null&&V.pos!=null)o.pos=+V.pos.toFixed(2);S.car=o;save()} // Scenes made with a strap length get a place the first time something changes
+document.querySelectorAll('.s[data-car] button').forEach(b=>b.onclick=()=>{carSet(b.parentNode.dataset.car,b.dataset.v);syncModes()})
+document.querySelectorAll('input[data-car]').forEach(i=>i.oninput=()=>{const k=i.dataset.car;carSet(k,+i.value);i.parentNode.querySelector('output').textContent=cfmt[k](+i.value)})
+const gbSet=(k,v,q)=>{if(k==='mic'&&v==='on'){micOn();return}S.gb={...S.gb,[k]:v};save();if(k==='py'){if(!q)syncModes();return}if(k==='on'||k==='sc'||k==='rm'){placeFigure();if(k==='on')layout();else if(!HM)setGlobe()}else if(!q)syncModes()}
 document.querySelectorAll('.s[data-gb] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.gb;gbSet(k,k==='auto'?+b.dataset.v:b.dataset.v)})
 document.querySelectorAll('input[data-gb]').forEach(i=>i.oninput=()=>{const k=i.dataset.gb;i.parentNode.querySelector('output').textContent=gfmt[k](+i.value);clearTimeout(window.gt);window.gt=setTimeout(()=>gbSet(k,+i.value,1),120)})
 $('#gstir').onclick=()=>globe?.userData.stir(1.1,(Math.random()<.5?-1:1)*1.4)
-$('#cgo').onclick=()=>setHolo(4);$('#tvgo').onclick=()=>{pv=true;camOff();$('#ui').classList.remove('on');if(HM===5){tvReset();TV.tap=performance.now()+3500;TV.box=null}else setHolo(5);$('#hback').hidden=false;toast($t('두 번 두드리면 처음 위치로 돌아갑니다.'))};$('#czero').onclick=()=>{carZero();toast($t('영점을 다시 잡았습니다.'))}
-$('#crec').onclick=()=>{carMax={l:0,r:0,f:0,b:0};try{localStorage.removeItem('carMax')}catch{}recText()}
+$('#tvgo').onclick=()=>{setMT('tv');try{localStorage.lastMode='tv'}catch{}pv=true;camOff();$('#ui').classList.remove('on');if(HM===5){tvReset();TV.tap=performance.now()+3500;TV.box=null}else setHolo(5);$('#hback').hidden=false;toast($t('두 번 두드리면 처음 위치로 돌아갑니다.'))};$('#czero').onclick=()=>{carZero();toast($t('영점을 다시 잡았습니다.'))}
+// Clearing the records keeps the last three, unless there was nothing worth keeping
+let carLog=[];try{carLog=JSON.parse(localStorage.carLog||'[]').slice(0,3)}catch{}
+function clearRec(){const m=carMax;if(Math.max(m.l,m.r,m.f,m.b)>=.05){carLog=[{t:Date.now(),l:m.l,r:m.r,f:m.f,b:m.b},...carLog].slice(0,3);try{localStorage.carLog=JSON.stringify(carLog)}catch{}}carMax={l:0,r:0,f:0,b:0};V.tr=[];V.noRec=performance.now()+1200;try{localStorage.removeItem('carMax')}catch{}recText();toast($t('최고 기록을 지웠습니다.'))}
+$('#crec').onclick=clearRec;$('#gm').onclick=()=>{V.mute=performance.now()+400;clearRec()};$('#gm').onpointerdown=()=>{V.mute=performance.now()+400;V.noRec=performance.now()+1200}
 $('#creset').onclick=()=>{S.car={...CAR0};save();syncModes()}
-setMT(MT)
+const page=n=>{PG=n;for(const k of['home','scene','app'])$('#pg-'+k).hidden=k!==n;$('#ui').scrollTop=0},modal=()=>['#num','#nm','#dlg','#xp','#pw','#cred'].some(i=>$(i).classList.contains('on'))
+// Start a mode from the start screen, the menu or by closing the menu
+function go(m){setMT(m);try{localStorage.lastMode=m}catch{}page('home');if(m==='car')setHolo(4);else if(m==='tv')$('#tvgo').onclick();else if(m==='ho')setHolo(2);else{pv=false;$('#ui').classList.remove('on');setHolo(0);if(!camLive())camOn()}}
+$('#stgo').onclick=()=>go('st');$('#cgo').onclick=()=>go('car');$('#hgo').onclick=()=>go('ho')
+$('#goscene').onclick=()=>page('scene');$('#goapp').onclick=()=>page('app');document.querySelectorAll('.bk').forEach(b=>b.onclick=()=>page('home'))
+setMT(MT);window.__page=page;window.__go=go
+/* ---------- Start screen ----------
+   Four modes. The last one starts by itself after five seconds unless that is turned off in the app settings */
+let stT=0;const autoGo=()=>localStorage.autoGo!=='off',agoSync=()=>document.querySelectorAll('#ago button').forEach(b=>b.classList.toggle('on',b.dataset.v===(autoGo()?'on':'off')))
+document.querySelectorAll('#ago button').forEach(b=>b.onclick=()=>{try{localStorage.autoGo=b.dataset.v}catch{}agoSync()});agoSync()
+function showStart(){ST=true;const e=$('#start');e.hidden=false;document.querySelectorAll('#stm .mt').forEach(b=>{b.classList.toggle('on',b.dataset.v===MT);b.onclick=x=>{x.stopPropagation();pickStart(b.dataset.v)}});e.classList.toggle('hold',!autoGo());$('#stt').textContent=autoGo()?$t('5초 뒤 마지막 모드로 시작합니다'):$t('모드를 선택해 주세요');for(const i of document.querySelectorAll('#stm i'))i.textContent='5'
+  e.onclick=()=>{clearInterval(stT);stT=0;e.classList.add('hold');$('#stt').textContent=$t('모드를 선택해 주세요')}} // A tap beside the icons stops the countdown
+function runStart(){if(!ST)return;if(wantGo){pickStart(wantGo);return}if($('#start').classList.contains('hold'))return;const t0=performance.now(),b=$('#stm .on');stT=setInterval(()=>{if(document.hidden)return;const p=(performance.now()-t0)/5000;b?.style.setProperty('--p',Math.max(0,100-p*100)+'%');const i=b?.querySelector('i');if(i)i.textContent=Math.max(1,Math.ceil(5-p*5));if(p>=1)pickStart(MT)},60)}
+let wantGo='';function endStart(){clearInterval(stT);ST=false;wantGo='';$('#start').hidden=true}
+function pickStart(m){if(!M||working){wantGo=m;clearInterval(stT);$('#stt').textContent=$t('준비하는 중입니다…');document.querySelectorAll('#stm .mt').forEach(b=>b.classList.toggle('on',b.dataset.v===m));$('#start').classList.add('hold');return}endStart();go(m)}
 /* ---------- Language ---------- */
 function applyLang(){walk(document.body);document.title=$t('포켓 디오라마');try{window.Native.lang(lang())}catch{}document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===(localStorage.lang||'auto')));drawPick();seatText();drawScenes();if(M)sync()}
 document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{setLang(b.dataset.v);applyLang()})
 $('#credb').onclick=()=>{$('#cred').classList.add('on');fetch('credits.'+lang()+'.html').then(r=>r.text()).then(h=>{$('#credt').innerHTML=h;$('#credt').querySelectorAll('[data-f]').forEach(a=>a.onclick=async()=>{const p=a.nextElementSibling;if(p?.className==='lic'){p.remove();return}const e=document.createElement('pre');e.className='lic';e.textContent=await(await fetch('licenses/'+a.dataset.f)).text();a.after(e)})}).catch(()=>{})}
 $('#credx').onclick=()=>$('#cred').classList.remove('on')
 // Number pad: made by hand so that the keyboard does not push the screen
-const P100=new Set(['light','rim','bg','blur','slw','vgw','vgd','acs','acw','acp','size','gain','dist','ssz','sh','fy','fz','fx','bw','bd','bt','z','x','y','l','o','imt','o_x','o_y','o_z','o_s','o_big','o_lit','o_fl','kv','kh','psl','dark','dark2','pfol','persp','pspd','popd','popf','popsh','lampb','h_hsz','h_hy','h_lit','rb_r','rb_h','rb_fl',...['len','size','ax','ay','az','gain','spd','damp','lit'].map(k=>'c_'+k),'g_sc','g_rm','g_n','g_sp','g_sz','g_gl'])
+const P100=new Set(['light','rim','bg','blur','slw','vgw','vgd','acs','acw','acp','size','gain','dist','ssz','sh','fy','fz','fx','bw','bd','bt','z','x','y','l','o','imt','o_x','o_y','o_z','o_s','o_big','o_lit','o_fl','kv','kh','psl','dark','dark2','pfol','persp','pspd','popd','popf','popsh','lampb','h_hsz','h_hy','h_lit','rb_r','rb_h','rb_fl',...['pos','ox','oy','hr','size','ax','ay','az','gain','spd','damp','lit'].map(k=>'c_'+k),'g_py','g_ms','g_sc','g_rm','g_n','g_sp','g_sz','g_gl'])
 const shown=(k,v)=>{const x=P100.has(k)?v*100:+v;return String(Math.round(x*100)/100)}
 function setRange(i,v){i.value=clamp(v,+i.min,+i.max);i.oninput()}
 function pad10(i){const k=i.dataset.k||i.dataset.f||i.dataset.i||(i.dataset.h?'h_'+i.dataset.h:i.dataset.rb?'rb_'+i.dataset.rb:i.dataset.car?'c_'+i.dataset.car:i.dataset.gb?'g_'+i.dataset.gb:'o_'+i.dataset.o),box=$('#num'),lab=i.closest('.r').querySelector('span').textContent;let t='',fresh=shown(k,+i.value)
@@ -1117,7 +1160,7 @@ document.querySelectorAll('.r input[type=range]').forEach(i=>{const mk=(c,s)=>{c
   i.before(mk('−',-1));i.after(mk('+',1));const o=i.parentNode.querySelector('output');o.onclick=()=>pad10(i)})
 $('#def').onclick=()=>{S=fresh();save();layout()}
 let tapT=0;$('#c').onclick=()=>{idle=performance.now();if(EDIT)return;if(eat){eat=false;return}if(HM===4){V.tap=performance.now()+4000;return}if(tapT){clearTimeout(tapT);tapT=0;if(leaves.length)doorHand=doorT>.5?0:1;return}
-  tapT=setTimeout(()=>{tapT=0;$('#ui').classList.toggle('on')},leaves.length&&!$('#ui').classList.contains('on')?230:0)}
+  tapT=setTimeout(()=>{tapT=0;const u=$('#ui').classList;if(!u.contains('on')){page('home');u.add('on')}else if(PG==='home'&&(MT==='car'||MT==='tv'))go(MT);else{u.remove('on');setMT('st');try{localStorage.lastMode='st'}catch{}}},leaves.length&&!$('#ui').classList.contains('on')?230:0)}
 $('#load').onclick=()=>{picking='own';$('#file').click()}
 $('#sload').onclick=()=>{picking='sup';$('#file').click()}
 document.querySelectorAll('.s[data-f] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.f,v=b.dataset.v;if(v==='own'&&!ownSup){$('#sload').click();return}setF(k,v);makeStand();sync()})
@@ -1128,7 +1171,7 @@ const store=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{con
 const keyOf=b=>{const v=new Uint8Array(b);let h=b.byteLength;for(let i=0;i<v.length;i+=Math.max(1,v.length>>9))h=(h*31+v[i])>>>0;return'm'+h.toString(36)}
 const light=b=>slim(b,()=>say($t('표면 그림을 가볍게 줄이는 중입니다…')))
 async function useFile(buf){say($t('모델을 여는 중입니다…'));await new Promise(r=>setTimeout(r,50));const key=keyOf(buf),g=await loader.parseAsync(buf,'');SP=null;setModel(g,true);mkey=key;await makeStand();say('')}
-let picking='own';$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||working)return;if(picking==='obj')return addOwn(f);working=true
+let picking='own';$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||working)return;if(picking==='obj')return addOwn(f);if(picking==='imp')return importScenes(f);working=true
   try{const raw=await f.arrayBuffer();let buf=await light(raw)
     if(picking==='sup'){say($t('받침을 여는 중입니다…'));try{await useSup(buf.slice(0))}catch(e){if(buf===raw)throw e;buf=raw;await useSup(buf.slice(0))}supKey=keyOf(buf);setF('sup','own');await makeStand();sync();say('');await put('sup',buf);return}
     try{await useFile(buf.slice(0))}catch(e){if(buf===raw)throw e;buf=raw;await useFile(buf.slice(0))}
@@ -1197,7 +1240,7 @@ const toast=t=>{say(t);setTimeout(()=>say(''),1500)}
    'v:id' is scene data, 'vb:name' models and photos. Both are stored encrypted with AES-GCM */
 let vkey=null,vs=[],vview=false,hold=false,picked=false,away=0
 const enc=async b=>{const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},vkey,b)}},decr=o=>crypto.subtle.decrypt({name:'AES-GCM',iv:o.iv},vkey,o.ct)
-const secure=()=>{try{window.Native.secure(!!priv||vview)}catch{}}
+const secure=()=>{try{window.Native.secure(!!priv||vview||!!vkey)}catch{}}
 const refs=o=>[...new Set([o.model!=='sample'&&'b:'+o.model,o.own&&'b:'+o.own,...(o.S.objs||[]).map(x=>x.k&&'b:'+x.k),...Object.values(o.S.im||{}).map(x=>x.k&&'i:'+x.k)].filter(Boolean))]
 async function unlock(){
   if(vkey)return true;if(!window.Native?.vault){toast($t('이 기기에서는 보안 폴더를 사용할 수 없습니다.'));return false}
@@ -1218,11 +1261,11 @@ const keep=async o=>{if(vs.some(x=>x.id===o.id)){await saveHidden(o);drawScenes(
 // Changes to a hidden scene are saved to it before locking
 async function draft(){if(!priv||!vkey||!(dirty()||hdirty()))return;const o=vs.find(x=>x.id===priv.id);if(!o)return;const f=F();await saveHidden({...o,S:structuredClone(S),sup:f.sup,fit:{...(fits[mkey]?.by[f.sup]||{})},model:mkey,own:f.sup==='own'?supKey:null,H:structuredClone(HL)});mark();hmark()}
 // If a hidden scene was open, reload the page so memory is cleared too
-async function relock(skip){if(relocking)return;relocking=true;$('#cover').classList.add('on');if(!skip)await draft().catch(()=>{});try{asleep?sessionStorage.bs=Math.round(performance.now()-sleepAt):sessionStorage.removeItem('bs')}catch{}location.reload()}
+async function relock(skip){if(relocking)return;relocking=true;$('#cover').classList.add('on');if(!skip)await draft().catch(()=>{});try{sessionStorage.nost=1;asleep?sessionStorage.bs=Math.round(performance.now()-sleepAt):sessionStorage.removeItem('bs')}catch{}location.reload()}
 function lockV(){if(priv){relock();return}vkey=null;vs=[];vview=false;curScene=null;secure();drawScenes();$('#cover').classList.remove('on')}
 function bootV(){secure();let b=0;try{b=+sessionStorage.bs||0;sessionStorage.removeItem('bs')}catch{}if(b){bootSleep=b;idle=touchAt=-1e9;const e=$('#sleep');e.style.transition='none';e.classList.add('on');setTimeout(()=>{e.style.transition=''},1500)}}
 for(const i of['#file','#ifile'])$(i).addEventListener('click',()=>{picked=true})
-document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();if((priv||vkey)&&!hold&&!picked){$('#cover').classList.add('on');draft().catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){micOff();away=Date.now();if((priv||vkey)&&!hold&&!picked){$('#cover').classList.add('on');draft().catch(()=>{})}}
   else{const t=Date.now()-away,p=picked;setTimeout(()=>{picked=false},1500);if((priv||vkey)&&!hold&&!p&&t>5000)lockV();else if(!relocking)$('#cover').classList.remove('on')}})
 $('#vbtn').onclick=()=>busy(async()=>{if(!await unlock())return;vview=true;curScene=null;secure();drawScenes()})
 $('#vlock').onclick=()=>{if(!working)lockV()}
@@ -1237,6 +1280,41 @@ const saveNow=()=>busy(async()=>{if(priv){const o=await capture(vs.find(x=>x.id=
   else{const i=scenes.findIndex(o=>o.id===openId);if(i<0){const o=await capture();scenes.push(o);curScene=o.id;setOpen(o.id);hmark()}else{scenes[i]=await capture(scenes[i]);curScene=openId}await saveScenes()}mark();drawScenes();toast($t('저장했습니다.'))})
 $('#scsave').onclick=saveNow
 $('#scas').onclick=async()=>{await saveAs();const o=cur();if(o)askName(o.name,v=>busy(async()=>{o.name=v;await keep(o)}))}
+/* ---------- Moving scenes to another phone ----------
+   Chosen scenes go into one file with their models and photos. Hidden scenes can only go into a file locked with a password */
+let xs=null;const xclose=()=>{$('#xp').classList.remove('on');xs?.no?.();xs=null}
+function xdraw(){const g=$('#xpl');g.replaceChildren(...xs.L.map(o=>{const d=document.createElement('div');d.className=xs.on.has(o.id)?'on':'';const im=new Image;im.src=o.thumb;im.alt='';const n=document.createElement('p');n.textContent=(xs.hid(o)?'🔒 ':'')+o.name;d.append(im,n);d.onclick=()=>{xs.on.has(o.id)?xs.on.delete(o.id):xs.on.add(o.id);xdraw()};return d}));$('#xpo').disabled=!xs.on.size;$('#xpa').textContent=xs.on.size===xs.L.length&&xs.L.length?$t('모두 해제'):$t('모두 선택');$('#xpo').textContent=xs.go+(xs.on.size?' ('+xs.on.size+')':'')}
+const xopen=(title,note,go,L,on,hid,more)=>new Promise(ok=>{xs={L,on,hid,go,no:()=>ok(null),yes:()=>{const v=xs.L.filter(o=>xs.on.has(o.id));xs.no=null;xclose();ok(v)}};$('#xpt').textContent=title;$('#xpn').textContent=note;$('#xpv').hidden=!more;$('#xpv').onclick=more;$('#xp').classList.add('on');xdraw()})
+$('#xpc').onclick=xclose;$('#xpo').onclick=()=>xs?.yes();$('#xpa').onclick=()=>{if(xs.on.size===xs.L.length)xs.on.clear();else for(const o of xs.L)xs.on.add(o.id);xdraw()}
+const askPass=(text,twice,err)=>new Promise(ok=>{const d=$('#pw'),a=$('#pw1'),b=$('#pw2'),end=v=>{d.classList.remove('on');a.blur();b.blur();a.value=b.value='';ok(v)};d.querySelector('p').textContent=text;$('#pwe').textContent=err||'';b.hidden=!twice;a.placeholder=$t('비밀번호');b.placeholder=$t('한 번 더 입력');d.classList.add('on');a.focus();$('#pwno').onclick=()=>end(null);$('#pwok').onclick=()=>{if(a.value.length<4){$('#pwe').textContent=$t('네 글자 이상 입력해 주세요.');return}if(twice&&a.value!==b.value){$('#pwe').textContent=$t('두 비밀번호가 다릅니다.');return}end(a.value)}})
+// Hands a file to the phone's save screen piece by piece, or downloads it in a browser
+async function saveFile(blob,name){if(!window.Native?.saveOpen){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true}
+  hold=true;try{const ok=await new Promise(r=>{window.__sv=r;window.Native.saveOpen(name)});if(!ok)return false;for(let i=0;i<blob.size;i+=786432){const u=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.slice(f.result.indexOf(',')+1));f.onerror=()=>no(f.error);f.readAsDataURL(blob.slice(i,i+786432))});if(!window.Native.saveWrite(u)){window.Native.saveClose();throw Error($t('저장 공간을 확인해 주세요'))}say($t('저장하는 중입니다… {0}%',Math.round(Math.min(1,(i+786432)/blob.size)*100)))}if(!window.Native.saveClose())throw Error($t('저장 공간을 확인해 주세요'));return true}finally{setTimeout(()=>{hold=false},1500)}}
+$('#exb').onclick=async()=>{if(working)return;const isH=o=>vs.some(x=>x.id===o.id),all=()=>[...scenes,...(vkey?vs:[])];if(!scenes.length&&!window.Native?.vault&&!vs.length){toast($t('저장한 씬이 없습니다.'));return}
+  const L=await xopen($t('내보낼 씬 선택'),$t('숨긴 씬을 넣으면 비밀번호로 잠근 파일이 됩니다.'),$t('내보내기'),all(),new Set(),isH,vkey||!window.Native?.vault?null:async()=>{if(await unlock()&&xs){secure();xs.L=all();$('#xpv').hidden=true;xdraw()}});if(!L)return
+  let pass=null;const hid=L.filter(isH).map(o=>o.id);if(hid.length){pass=await askPass($t('파일을 잠글 비밀번호를 정해 주세요. 잊어버리면 파일을 열 수 없습니다.'),true);if(!pass)return}
+  await busy(async()=>{say($t('씬을 묶는 중입니다…'));await new Promise(r=>setTimeout(r,40));const files=new Map();for(const o of L)for(const k of refs(o))if(!files.has(k)){const b=isH(o)?await openBlob(k):await rget(k);if(!b)throw Error($t('파일을 찾지 못했습니다'));files.set(k,b)}
+    let b=await pack(L.map(o=>{const c=structuredClone(o);delete c.at;if(hid.includes(o.id))c.hid=1;for(const k of PHONE)if(k!=='szv')delete c.S[k];return c}),files,VER);if(pass)b=await seal(b,pass)
+    const d=new Date(),p=v=>String(v).padStart(2,'0'),ok=await saveFile(b,`pocket-diorama-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.pdio`);toast(ok?$t('씬 {0}개를 내보냈습니다. ({1}MB)',L.length,(b.size/1e6).toFixed(1)):$t('내보내기를 취소했습니다.'))})
+  if(!priv&&!vview&&vkey)lockV()}
+$('#imb').onclick=()=>{if(working)return;picking='imp';$('#file').click()}
+// A file may come from anyone, so only known settings of the right type are taken
+function cleanScene(o){const S0=fresh(),S1={};for(const k in o.S||{}){const v=o.S[k],d=S0[k];if(!(k in S0)||typeof v!==typeof d||typeof v==='number'&&!Number.isFinite(v)||Array.isArray(v)!==Array.isArray(d))continue;S1[k]=v}
+  S1.objs=(S1.objs||[]).filter(x=>x&&typeof x.id==='string'&&(x.t==='own'?typeof x.k==='string':x.t in OBJ)&&['x','y','z','r','s'].every(k=>Number.isFinite(x[k]))).slice(0,80);for(const x of S1.objs){x.n=String(x.n||'').slice(0,24);x.id=x.id.replace(/[^\w]/g,'').slice(0,24)||newId()}
+  for(const k in S1.im||{})if(typeof S1.im[k]?.k!=='string')delete S1.im[k]
+  const str=v=>typeof v==='string'&&/^[\w]{1,40}$/.test(v)?v:null,obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};return{id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),name:String(o.name||$t('이름 없는 씬')).slice(0,24),thumb:/^data:image\/(jpeg|webp|png);base64,[\w+/=]+$/.test(o.thumb)?o.thumb:'',S:S1,sup:str(o.sup)||'none',fit:obj(o.fit),model:str(o.model)||'sample',own:str(o.own),H:o.H?obj(o.H):null,hid:!!o.hid}}
+async function importScenes(f){let b=f;const no=t=>{say(t);setTimeout(()=>say(''),5000)}
+  try{if(await sealed(b)){let err='';for(;;){const p=await askPass($t('이 파일의 비밀번호를 입력해 주세요.'),false,err);if(!p)return;say($t('파일을 여는 중입니다…'));await new Promise(r=>setTimeout(r,40));const x=await unseal(b,p);say('');if(x){b=x;break}err=$t('비밀번호가 맞지 않습니다.')}}
+    var{scenes:A,files,newer}=await unpack(b);if(newer){no($t('더 새로운 버전에서 만든 파일입니다. 앱을 업데이트해 주세요.'));return}A=A.slice(0,200).map(cleanScene)}catch(e){console.warn('import',e);no($t('열 수 없는 파일입니다. 포켓 디오라마에서 내보낸 파일인지 확인해 주세요.'));return}
+  const L=await xopen($t('가져올 씬 선택'),$t('지금 있는 씬은 그대로 두고 새로 추가합니다.'),$t('가져오기'),A,new Set(A.map(o=>o.id)),o=>o.hid,null);if(!L)return
+  const H=L.filter(o=>o.hid),N=L.filter(o=>!o.hid);if(H.length&&!await unlock()){if(!N.length)return;H.length=0}
+  await busy(async()=>{say($t('씬을 가져오는 중입니다…'));await new Promise(r=>setTimeout(r,40));const got=new Map(),load=async k=>{if(got.has(k))return got.get(k);const x=files.get(k);if(!x)throw Error($t('파일을 찾지 못했습니다'));const raw=await x.arrayBuffer();if(keyOf(raw)!==k.slice(2))throw Error($t('파일이 손상되었습니다'));const v=k.startsWith('i:')?new Blob([raw],{type:/^image\/(jpeg|webp|png)$/.test(x.type)?x.type:'image/jpeg'}):raw;got.set(k,v);return v}
+    const used=new Set([...scenes,...vs].map(o=>o.name)),name=n=>{let v=n,k=2;while(used.has(v))v=n.slice(0,19)+` (${k++})`;used.add(v);return v},have=new Set((await rkeys('')))
+    const put1=async(o,w)=>{for(const k of refs(o))if(!have.has(k)){await w(k,await load(k))}o.name=name(o.name);delete o.hid;return o};for(const o of N){await put1(o,async(k,v)=>{await rput(k,v);have.add(k)});scenes.push(o)}if(N.length){await rput('scenes',scenes)}
+    for(const o of H){const m0=priv,mem=new Map();for(const k of refs(o))mem.set(k,await load(k));o.name=name(o.name);delete o.hid;priv={id:m0?.id,mem};try{await saveHidden(o)}finally{priv=m0}}
+    drawScenes();toast($t('씬 {0}개를 가져왔습니다.',N.length+H.length))})
+  if(H.length&&!priv&&!vview)lockV()
+  page('scene');$('#tabs [data-t=sn]').click()}
 // Start again from an empty stage. Values fitted to the phone stay
 const PHONE=['gain','dist','inch','zoom','fade','tilt','tiltB','slpT','sleep','kv','kh','psl','persp','peye','pspd','szv']
 $('#scnew').onclick=async()=>{
@@ -1255,6 +1333,7 @@ async function useSup(buf){const g=await loader.parseAsync(buf,'');ownSup=g.scen
 $('#reset').onclick=async()=>{if(working)return;working=true;try{await del('own').catch(()=>{});S.yaw=0;S.nofig='off';save();await sample();sync()}finally{working=false}}
 
 bootV()
+{let n=q.has('still')&&!q.has('start');try{n||=!!sessionStorage.nost;sessionStorage.removeItem('nost')}catch{}if(!n)showStart();else MT='st',setMT('st')}
 layout()
 ;(async()=>{
   try{const b=await store('readonly',s=>s.get('sup'));if(b){await useSup(b.slice(0));supKey=keyOf(b)}}catch{}
@@ -1263,5 +1342,6 @@ layout()
   try{if(own)await useFile(own);else await sample()}catch{await sample()}
   applyLang();if(!hclean)hmark();await syncObjs().catch(()=>{});sync();say('');window.__H=()=>({HM,HL,CS,FT,holoG,laid,hd:hdirty(),a:[turnG.rotation.y,figG.rotation.y],tr:$('#c').style.transform,disc:disc&&disc.userData.s.R,scenes:scenes.map(s=>[s.name,s.H?.sec,s.S.rb?.k,s.S.space])});window.__tvs=()=>({...TV});window.__car=()=>({HM,p:[...pend.p],q:[...pend.q],tw:pend.tw,g:[V.gx,V.gz],max:{...carMax},still:V.still,at:V.at,night:V.night,scr:V.scr&&[0,.35,1,1.8].map(u=>{const m=G.H/innerHeight,s=V.scr,c=[0,1,2].map(k=>(pend.p[k]+(pend.q[k]-pend.p[k])*u)*1000),f=450/(450-c[2]);return[(s.X0+c[0])*f/m+innerWidth/2,innerHeight/2-(s.top+c[1])*f/m]}),n:pend.n,tv:pend.tv,pull:V.pull,hold:V.hold,pick:pickBody,lean:Math.atan2(pend.q[0],-pend.q[1])/D});window.__hm=()=>{holoRest();const o=[];figure.updateMatrixWorld(true);figure.traverse(m=>{if(m.isMesh)o.push([m.name,m.material.name,m.castShadow,m.isSkinnedMesh,m.material.transparent])});const h=heights(-KU*.6,-KU*.6,KU*1.2,figY+KU*1.1,figY,32);return{KU,figY,o,rows:[...Array(32)].map((_,j)=>[...h.slice(j*32,j*32+32)].map(v=>v<-1e8?'..':String(Math.round((v-figY)/KU*99)).padStart(2)).join(' '))}};window.__gt=(n,g,a,pk)=>{for(let i=0;i<n;i++)globe.userData.tick(i/60,1/60,g||[0,-1,0],a||[0,0,0],pk||0,800,1);return[globe.userData.E,globe.userData.rest()]};window.__globe=()=>globe&&({E:globe.userData.E,rest:globe.userData.rest(),GB});window.__lang=l=>{setLang(l);applyLang()};window.__HL=o=>{Object.assign(HL,o);hsave();sync()};window.__setHolo=setHolo;window.__holoAt=v=>{holoAt-=v};requestAnimationFrame(frame);window.__objs=()=>[...objs].map(([i,e])=>[i,e.tri,e.g.visible]);window.__life=()=>+life.toFixed(2);window.__asleep=()=>asleep;window.__priv=()=>({priv:priv&&priv.id,key:!!vkey,vs:vs.map(o=>o.name),vview});window.__sleepAt=v=>{sleepAt-=v};window.__idle=v=>{idle-=v;touchAt-=v;if(face.mv)face.mv-=v};window.__M=()=>M.m;window.__faces=()=>faces.map(f=>[f.id,+f.fade.toFixed(2),+f.o.material.opacity.toFixed(2)].join(':')).join(' ');window.__k=()=>[S.size,M.cap,+figWmm.toFixed(1),+M.ft.toFixed(1),BX&&+BX.w.toFixed(1),BX&&+BX.h.toFixed(1)].join();window.__SS=()=>structuredClone(S);window.__S=(o)=>{Object.assign(S,o);save();layout()};window.__W=()=>({q:world.quaternion.toArray(),p:world.position.toArray(),pose,rs:room.scale.toArray()});window.__F=(o)=>{for(const k in o)setF(k,o[k]);return makeStand()};window.__ready=()=>!ENV[S.space]||(!!screenMesh&&land.children.filter(o=>o.userData.prop).length>=ENV[S.space].props.length)
   try{const a=scenes.find(o=>o.id===localStorage.openAfter);localStorage.removeItem('openAfter');if(a)await loadScene(a)}catch{}
+  runStart()
   if(!q.has('nocam'))await startTracking()
 })().catch(e=>say($t('시작하지 못했습니다: {0}',e.message||e)))

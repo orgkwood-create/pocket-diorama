@@ -3,8 +3,8 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export const ROPES={chain:'체인',leather:'가죽끈',cord:'매듭끈',thread:'실'}
 export const SEG=12
-// Properties of each strap. rho air drag, bend stiffness when slack, ten straightening force when taut, tk untwisting force, el stretch (relative to strap length), g gravity on a taut strap
-const KIND={chain:{rho:1.6,bend:0,ten:.015,g:.45,tk:5,td:.5,el:0},leather:{g:.1,rho:9,bend:.28,ten:.3,tk:13,td:1.1,el:0},cord:{g:.25,rho:5,bend:.05,ten:.06,tk:4,td:.5,el:.12},thread:{g:.2,rho:5,bend:.01,ten:.05,tk:1.6,td:.4,el:0}}
+// Properties of each strap. rho air drag, cv, ks how straight and how strongly it stays when slack, sd extra damping when slack, ten straightening force when taut, tk untwisting force, el stretch (relative to strap length), g gravity on a taut strap
+const KIND={chain:{rho:1.6,cv:.55,ks:.25,sd:7,ten:.015,g:.45,tk:5,td:.5,el:0},leather:{g:.1,rho:9,cv:.975,ks:.6,sd:16,ten:.3,tk:13,td:1.1,el:0},cord:{g:.25,rho:5,cv:.86,ks:.35,sd:11,ten:.06,tk:4,td:.5,el:.12},thread:{g:.2,rho:5,cv:.6,ks:.2,sd:9,ten:.05,tk:1.6,td:.4,el:0}}
 // Material that bends a straight shape along the strap's curve
 const bent=(mat,U)=>{mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=`uniform vec3 rn[${SEG+1}];uniform vec4 rq[${SEG+1}];uniform float rl,rt;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}vec3 tw(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x*c+v.z*s,v.y,v.z*c-v.x*s);}
@@ -31,6 +31,12 @@ export function makeRope(kind,len,u){
     if(im){for(let i=0;i<n;i++){const f=(i+.5)/n*LL/len*SEG,j=Math.min(SEG-1,f|0),k=f-j;a.lerpVectors(P[j],P[j+1],k);q.copy(Q[j]).slerp(Q[j+1],k).multiply(q2.setFromAxisAngle(Y,(i%2?Math.PI/2:0)+tw*f/SEG));im.setMatrixAt(i,M.compose(a,q,one))}im.instanceMatrix.needsUpdate=true}
     ring.position.copy(P[SEG]);ring.quaternion.copy(Q[SEG]).slerp(B,.35).multiply(q2.setFromAxisAngle(Y,tw));eye.position.copy(P[SEG]);eye.quaternion.copy(B).multiply(q2)}
   return g}
+// What the strap hangs from: a metal ring around the camera hole, or a small screw ring. The origin is where the strap starts, the lowest point of the ring
+export function makeAnchor(kind,r,u){
+  const g=new T.Group(),m=new T.MeshStandardMaterial({color:'#dfe2e8',metalness:1,roughness:.2}),R=new T.Group(),t=Math.max(.32,r*(kind==='cam'?.14:.2)),put=(geo,G,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);G.add(o);return o};R.position.y=r;g.add(R)
+  put(new T.TorusGeometry(r,t,16,64),R,0,0,0);if(kind==='cam')put(new T.TorusGeometry(r*.84,t*.35,10,56),R,0,0,t*.6);else put(new T.SphereGeometry(t*1.25,18,14),R,0,r,0)
+  const l=put(new T.TorusGeometry(Math.max(u*.62,t*1.5),Math.max(u*.18,t*.42),10,28),R,0,-r,0);l.rotation.y=Math.PI/2
+  let a=0;g.userData.lean=n=>{a+=(Math.atan2(n[0],-n[1])*.3-a)*.2;R.rotation.z=Math.max(-.35,Math.min(.35,a));l.rotation.x=a};return g}
 /* A body hanging from a strap. p is the ring, q the center of mass. Lengths in m, accelerations in m/s². +y is up and the anchor is the origin.
    The body is much heavier, so it is solved first and the light strap nodes follow between the anchor and the ring. The strap can only pull, not push */
 const len3=v=>Math.hypot(v[0],v[1],v[2])||1e-9
@@ -56,15 +62,20 @@ export class Pend{
       for(let k=0;k<3;k++){P.v[k]=(P.p[k]-p0[k])/h;P.w[k]=(P.q[k]-q0[k])/h}
       if(!o.turn){P.tv+=(-P.tw*K.tk-P.tv*K.td*o.damp+P.v[0]*1.4)*h;P.tw+=P.tv*h}
       // Strap nodes
-      const du=H?len3(A):0,dl=len3([0,1,2].map(k=>P.p[k]-A[k])),lu=H?Math.min(L1/SEG,du/hi):0,ll=Math.min(L1/SEG*(soft?1.6:1),dl>L*.985?dl/(SEG-hi):L/(SEG-hi)),t=Math.max(0,Math.min(1,(dl/L-.9)/.1)),tau=K.bend+(K.ten-K.bend)*t,gr=1-(1-K.g)*t,dr=Math.exp(-h*K.rho),x0=X.map(x=>[...x])
+      const du=H?len3(A):0,dl=len3([0,1,2].map(k=>P.p[k]-A[k])),lu=H?Math.min(L1/SEG,du/hi):0,ll=Math.min(L1/SEG*(soft?1.6:1),dl>L*.985?dl/(SEG-hi):L/(SEG-hi)),t=Math.max(0,Math.min(1,(dl/L-.9)/.1)),tau=K.ten*t,gr=1-(1-K.g)*t,dr=Math.exp(-h*(K.rho+K.sd*(1-t))),x0=X.map(x=>[...x])
       for(let j=1;j<SEG;j++)for(let k=0;k<3;k++){P.nv[j][k]=(P.nv[j][k]+G[k]*gr*h)*dr;X[j][k]+=P.nv[j][k]*h}
       for(let k=0;k<3;k++){X[0][k]=0;X[SEG][k]=P.p[k];if(H)X[hi][k]=A[k]}
       if(t>=1)for(let j=1;j<SEG;j++)if(!(H&&j<=hi)){const f=(j-hi)/(SEG-hi);for(let k=0;k<3;k++)X[j][k]+=(A[k]+(P.p[k]-A[k])*f-X[j][k])*.01}
       const fix=j=>j===0||j===SEG||H&&j===hi
-      for(let m=0;m<8;m++){for(let j=1;j<SEG;j++)if(!fix(j))for(let k=0;k<3;k++)X[j][k]+=tau*((X[j-1][k]+X[j+1][k])/2-X[j][k])
+      // When slack, stiffness is a smallest allowed distance between every second node. It bows the strap without shortening it, so it never fights the fixed length
+      if(t<1)for(let j=1;j<SEG;j++)X[j][2]-=2e-5*Math.sin(j/SEG*Math.PI) // A perfectly straight strap would not know which way to bend
+      const bow=K.ks*(1-t);let mv=null
+      for(let m=0;m<12;m++){if(tau)for(let j=1;j<SEG;j++)if(!fix(j))for(let k=0;k<3;k++)X[j][k]+=tau*((X[j-1][k]+X[j+1][k])/2-X[j][k])
+        if(bow>.01)for(const w of[2,4])for(let y=0;y<=SEG-w;y++){const j=m%2?SEG-w-y:y,B=X[j],C=X[j+w],r=[C[0]-B[0],C[1]-B[1],C[2]-B[2]],d=len3(r),q=(H&&j<hi?lu:ll)*w*(w===2?K.cv:K.cv**3.2);if(d>=q)continue;const fa=fix(j),fb=fix(j+w);if(fa&&fb)continue;const f=(d-q)/d*bow*.5,wa=fa?0:fb?1:.5;for(let k=0;k<3;k++){B[k]+=r[k]*f*wa;C[k]-=r[k]*f*(1-wa)}}
         for(let y=0;y<SEG;y++){const j=m%2?SEG-1-y:y,B=X[j],C=X[j+1],r=[C[0]-B[0],C[1]-B[1],C[2]-B[2]],d=len3(r),f=(d-(H&&j<hi?lu:ll))/d,fa=fix(j),fb=fix(j+1);if(fa&&fb)continue;const wa=fa?0:fb?1:.5;for(let k=0;k<3;k++){B[k]+=r[k]*f*wa;C[k]-=r[k]*f*(1-wa)}}}
       // Moves a slack strap to the back so it does not go through the head
       if(t<1&&o.r){const ax=[0,1,2].map(k=>(P.q[k]-P.p[k])/L2);for(let j=1;j<SEG;j++){if(fix(j))continue;const r=[0,1,2].map(k=>X[j][k]-P.p[k]),s=r[0]*ax[0]+r[1]*ax[1]+r[2]*ax[2];if(s<=0||s>L2*2)continue;const e=[0,1,2].map(k=>r[k]-ax[k]*s);e[2]-=o.r*.2;const d=len3(e),R=o.r*Math.min(1,s/o.r*1.5);if(d<R)for(let k=0;k<3;k++)X[j][k]+=e[k]/d*(R-d)*.5}}
-      for(let j=1;j<SEG;j++)for(let k=0;k<3;k++)P.nv[j][k]=Math.max(-3,Math.min(3,(X[j][k]-x0[j][k])/h))}
+      const q=t<1?.5+.5*Math.min(1,len3(P.v)*12+K.ks):1 // A slack strap on a still figure comes to rest instead of folding back and forth
+      for(let j=1;j<SEG;j++)for(let k=0;k<3;k++)P.nv[j][k]=Math.max(-3,Math.min(3,(X[j][k]-x0[j][k])/h))*q}
     if(![...P.p,...P.q,...P.v,...P.w,P.tw,P.tv,...X.flat()].every(Number.isFinite)||len3(P.v)>30)P.reset()}
 }

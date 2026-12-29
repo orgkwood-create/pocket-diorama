@@ -10,17 +10,18 @@ An Android app that turns a phone you no longer use into a 3D figure display.
 
 - **Eye tracking**: the front camera follows your face, so the figure looks as if it stands inside the phone, or pops out of it.
 - **Hologram**: mirrored, rotating picture for a case with a 45° clear plate. It starts by itself when the phone is laid face down.
-- **Motion mount**: the figure hangs from a chain and swings with the phone. You can drag it to spin it, pull it along, or tap it, and chain, leather, cord and thread each move differently.
-- **Snow globe**: shake the phone and the flakes fly.
+- **Motion mount**: the figure hangs from a ring around the camera hole and swings with the phone. You can drag it to spin it, pull it along, or tap it, and chain, leather, cord and thread each move differently.
+- **Snow globe**: shake the phone and the flakes fly. It can also react to music, clapping or your voice.
 - **Touch view**: turn, zoom and move the scene with your fingers.
 - Your own GLB figures and props, stands, scenery, lighting, campfire, saved scenes, and a private folder locked by fingerprint.
+- Move your scenes to another phone in one file.
 - Korean, English and Japanese.
 
 ## Download
 
 Get the APK from [Releases](https://github.com/orgkwood/pocket-diorama/releases/latest) and open it on your phone. Android 9 or newer. You may have to allow installing apps from your browser or file manager.
 
-The app has no internet permission: camera images are processed on the phone and are never stored or sent.
+The app has no internet permission: camera images are processed on the phone and are never stored or sent. The microphone is off unless you turn on the sound reaction of the snow globe, and then only the loudness is read, never recorded.
 
 ## Build
 
@@ -47,6 +48,7 @@ To try it in a desktop browser, run `npm start` after `npm run build` and open h
 | Hanging figure and ropes, their physics, snow globe, round bases, stands, campfire | `web/src/rope.js`, `globe.js`, `disc.js`, `stand.js`, `fire.js` |
 | Photo scenery | `web/src/world.js`, `web/www/env` |
 | Automatic texture reduction when a GLB is added | `web/src/slim.js` |
+| Exporting and importing scenes | `web/src/share.js` |
 | Face tracking | `web/src/track.js` |
 | Translations | `web/i18n/strings.tsv`, one `Korean\|English\|Japanese` line per text. Korean is the key |
 | Default figure | `web/www/keeper.glb`. A node named `lamp` marks where the lantern light comes from |

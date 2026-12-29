@@ -31,6 +31,12 @@ public class Main extends Activity implements SensorEventListener{
    // Block screenshots and the recent-apps preview while a hidden scene is visible
    @JavascriptInterface public void secure(final boolean z){runOnUiThread(()->{if(z)getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);});}
    @JavascriptInterface public void vault(){runOnUiThread(()->ask());}
+   // Microphone permission, asked only when the user turns on the sound reaction of the snow globe
+   @JavascriptInterface public void mic(){runOnUiThread(()->{if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)micOk(true);else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);});}
+   // Export: the user picks the place in the system's save screen, then the page sends the file in pieces
+   @JavascriptInterface public void saveOpen(final String name){runOnUiThread(()->{try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,name),9);}catch(ActivityNotFoundException e){saved(false);}});}
+   @JavascriptInterface public boolean saveWrite(String b64){try{out.write(Base64.decode(b64,Base64.DEFAULT));return true;}catch(Exception e){Log.w("figure",e);return false;}}
+   @JavascriptInterface public boolean saveClose(){try{OutputStream o=out;out=null;if(o==null)return false;o.close();return true;}catch(Exception e){Log.w("figure",e);return false;}}
   },"Native");
   w.setWebViewClient(new WebViewClient(){
    // Uses only files inside the app. There is no internet permission, so camera images cannot leave the phone.
@@ -44,7 +50,10 @@ public class Main extends Activity implements SensorEventListener{
   });
   w.setWebChromeClient(new WebChromeClient(){
    @Override public void onPermissionRequest(PermissionRequest r){
-    if(HOST.equals(r.getOrigin().getHost())&&checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED&&Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE))r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else r.deny();}
+    List<String> ok=new ArrayList<>();if(HOST.equals(r.getOrigin().getHost()))for(String x:r.getResources()){
+     if(x.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE)&&checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)ok.add(x);
+     if(x.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE)&&checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)ok.add(x);}
+    if(ok.isEmpty())r.deny();else r.grant(ok.toArray(new String[0]));}
    @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> c,FileChooserParams p){if(pick!=null)pick.onReceiveValue(null);pick=c;String[] at=p.getAcceptTypes();boolean img=at!=null&&at.length>0&&at[0].startsWith("image");
     try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(img?"image/*":"*/*"),7);}catch(ActivityNotFoundException e){pick=null;return false;}return true;}
   });
@@ -52,6 +61,9 @@ public class Main extends Activity implements SensorEventListener{
   w.addOnLayoutChangeListener((v,l,t,r,bt,ol,ot,or,ob)->measure());
   if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)w.post(this::open);else requestPermissions(new String[]{Manifest.permission.CAMERA},1);
  }
+ volatile OutputStream out;
+ void micOk(boolean z){w.evaluateJavascript("window.__micok&&window.__micok("+z+")",null);}
+ void saved(boolean z){w.evaluateJavascript("window.__sv&&window.__sv("+z+")",null);}
  // Private folder: hands over the key only after the phone is unlocked. The key itself is stored wrapped by a key in the phone's secure storage (Keystore)
  void ask(){KeyguardManager k=getSystemService(KeyguardManager.class);if(!k.isDeviceSecure()){reply("","none");return;}
   if(Build.VERSION.SDK_INT>=30){new BiometricPrompt.Builder(this).setTitle(tr(R.string.vt)).setSubtitle(tr(R.string.vs)).setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK|BiometricManager.Authenticators.DEVICE_CREDENTIAL).build().authenticate(new CancellationSignal(),getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
@@ -67,8 +79,8 @@ public class Main extends Activity implements SensorEventListener{
   reply(Base64.encodeToString(d,2),"");
  }catch(Exception e){Log.w("figure",e);reply("","broken");}}
  void open(){measure();w.loadUrl("https://"+HOST+"/index.html");}
- @Override public void onRequestPermissionsResult(int c,String[] p,int[] g){open();}
- @Override protected void onActivityResult(int c,int r,Intent d){if(c==8){if(r==RESULT_OK)give();else reply("","cancel");return;}if(c==7&&pick!=null){pick.onReceiveValue(r==RESULT_OK&&d!=null&&d.getData()!=null?new Uri[]{d.getData()}:null);pick=null;}}
+ @Override public void onRequestPermissionsResult(int c,String[] p,int[] g){if(c==2)micOk(g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED);else open();}
+ @Override protected void onActivityResult(int c,int r,Intent d){if(c==8){if(r==RESULT_OK)give();else reply("","cancel");return;}if(c==9){boolean ok=false;if(r==RESULT_OK&&d!=null&&d.getData()!=null)try{out=getContentResolver().openOutputStream(d.getData(),"wt");ok=out!=null;}catch(Exception e){Log.w("figure",e);}saved(ok);return;}if(c==7&&pick!=null){pick.onReceiveValue(r==RESULT_OK&&d!=null&&d.getData()!=null?new Uri[]{d.getData()}:null);pick=null;}}
  @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)w.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE);}
  @Override public void onSensorChanged(SensorEvent e){int t=e.sensor.getType();float[] v=e.values;long now=SystemClock.uptimeMillis();
   if(t==Sensor.TYPE_GYROSCOPE){wx=v[0];wy=v[1];wz=v[2];return;}

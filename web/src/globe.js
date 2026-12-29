@@ -1,6 +1,6 @@
 // Snow globe. Lengths take "figure height = 1"; the floor is y=0
 import * as T from 'three'
-export const GB0={on:'off',k:'snow',n:1,sp:1,sz:1,gl:1,auto:0,sc:1,rm:1}
+export const GB0={on:'off',k:'snow',n:1,sp:1,sz:1,gl:1,auto:0,sc:1,rm:1,py:0,mic:'off',ms:1}
 const KIND={snow:{c:['#ffffff','#eaf3ff'],s:.022,f:'#f3f7ff',id:0,tw:.15,v:1},gold:{c:['#ffcf5a','#fff0b8'],s:.018,f:'#2a2118',id:1,tw:1,v:.85},star:{c:['#ffe27a','#9fd0ff'],s:.026,f:'#111a38',id:2,tw:.8,v:.9},petal:{c:['#ffb3cf','#ffd9e6'],s:.027,f:'#eef3e2',id:3,tw:.05,v:.8}}
 export const MAXN=1500
 // The smallest globe that holds everything (radius, height)
