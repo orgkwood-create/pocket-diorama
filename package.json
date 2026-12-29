@@ -1,0 +1,22 @@
+{
+  "name": "pocket-diorama",
+  "version": "0.17.0",
+  "private": true,
+  "description": "Turn an old phone into a 3D figure display with eye tracking, hologram, snow globe and a swinging keyring.",
+  "author": "orgkwood",
+  "repository": "github:orgkwood/pocket-diorama",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-web.mjs",
+    "start": "node tools/serve.mjs",
+    "apk": "node tools/build-apk.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

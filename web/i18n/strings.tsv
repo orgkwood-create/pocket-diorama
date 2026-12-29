@@ -1,0 +1,487 @@
+설정으로 돌아가기|Back to settings|設定に戻る
+불러오는 중입니다…|Loading…|読み込んでいます…
+정면|Front|正面
+평면|Top|上面
+측면|Side|側面
+자유|Free|自由
+완료|Done|完了
+자석|Snap|吸着
+맞춤|Fit|全体
+유리|Glass|ガラス
+씬|Scenes|シーン
+캐릭터|Figure|キャラ
+받침|Stand|台座
+소품|Props|小物
+배경|Scenery|背景
+조명|Light|照明
+화면|Screen|画面
+모드|Modes|モード
+저장|Save|保存
+다른 이름으로 저장|Save as|別名で保存
+＋ 새로운 씬|＋ New scene|＋ 新しいシーン
+🔒 보안 폴더|🔒 Private folder|🔒 非公開フォルダ
+잠그기|Lock|ロック
+불러오기|Open|開く
+이름|Rename|名前
+숨기기|Hide|隠す
+삭제|Delete|削除
+내 모델 (GLB)|My model (GLB)|自分のモデル (GLB)
+기본 모델|Default|標準モデル
+구도|Framing|構図
+전신|Full body|全身
+상반신|Upper body|上半身
+피규어 크기|Figure size|フィギュアの大きさ
+모델 방향|Model direction|モデルの向き
+움직임|Motion|動き
+켜기|On|オン
+끄기|Off|オフ
+배치 모드 (정면·평면에서 이동)|Arrange mode (front and top views)|配置モード（正面・上面で移動）
+없음|None|なし
+화분|Pot|植木鉢
+대리석|Marble|大理石
+나무 상자|Wooden crate|木箱
+스툴|Stool|スツール
+의자|Chair|椅子
+나무통|Barrel|木樽
+바위|Rock|岩
+돌담|Stone wall|石垣
+해바라기 돌담|Sunflower wall|ひまわりの石垣
+ㄷ자 벤치|U-shaped bench|コの字ベンチ
+내 GLB|My GLB|自分のGLB
+둥근 받침|Round base|丸い台座
+클래식|Classic|クラシック
+원목|Wood|木製
+빛나는 받침|Glowing base|光る台座
+올리는 범위|What it holds|載せる範囲
+소품까지 모두|Everything|小物もすべて
+피규어만|Figure only|フィギュアのみ
+둥근 받침 크기|Base size|台座の大きさ
+둥근 받침 높이|Base height|台座の高さ
+몸체 색|Body color|本体の色
+기본|Default|標準
+검정|Black|黒
+흰색|White|白
+와인|Wine|ワイン
+남색|Navy|紺
+갈색|Brown|茶
+테두리 색|Trim color|縁の色
+금|Gold|金
+은|Silver|銀
+로즈골드|Rose gold|ローズゴールド
+빛 색|Glow color|光の色
+파랑|Blue|青
+청록|Teal|青緑
+보라|Violet|紫
+분홍|Pink|ピンク
+금빛|Gold|金色
+흰빛|White|白色
+빛 흐르는 속도|Glow speed|光の流れる速さ
+이름표|Nameplate|ネームプレート
+글자 넣기|Add text|文字を入れる
+제거|Remove|外す
+내 받침 파일|My stand file|自分の台座ファイル
+GLB 선택|Choose GLB|GLBを選ぶ
+올리는 방법|Placement|載せ方
+자동|Auto|自動
+얹기|Stand|立たせる
+앉히기|Sit|座らせる
+벤치 모양|Bench shape|ベンチの形
+ㄷ자|U-shaped|コの字
+양쪽 다리|Two legs|両脚
+벤치 재질|Bench material|ベンチの素材
+오크|Oak|オーク
+월넛|Walnut|ウォルナット
+콘크리트|Concrete|コンクリート
+폭|Width|幅
+깊이|Depth|奥行き
+판 두께|Board thickness|板の厚み
+받침 높이|Stand height|台座の高さ
+받침 크기|Stand size|台座の大きさ
+피규어 위아래|Figure up/down|フィギュアの上下
+피규어 앞뒤|Figure front/back|フィギュアの前後
+피규어 좌우|Figure left/right|フィギュアの左右
+받침 방향|Stand direction|台座の向き
+자동 맞춤으로 초기화|Reset to auto fit|自動調整に戻す
+＋ 소품 추가|＋ Add prop|＋ 小物を追加
+소품을 선택하면 위치와 크기를 바꿀 수 있습니다.|Select a prop to change its position and size.|小物を選ぶと、位置と大きさを変えられます。
+바닥으로|To floor|床に置く
+복제|Duplicate|複製
+좌우|Left/right|左右
+높이|Height|高さ
+앞뒤|Front/back|前後
+각도|Angle|角度
+크기|Size|大きさ
+불 크기|Fire size|炎の大きさ
+불 밝기|Fire brightness|炎の明るさ
+흔들림|Flicker|揺らぎ
+불티 · 연기|Sparks and smoke|火の粉・煙
+불티|Sparks|火の粉
+연기|Smoke|煙
+숯불만|Embers only|炭火のみ
+넓은 케이스|Wide case|広いケース
+창살 케이스|Lattice case|格子ケース
+투명 상자|Clear box|透明ボックス
+튀어나오기|Pop-out|飛び出し
+가을 공원|Autumn park|秋の公園
+창가 방|Window room|窓辺の部屋
+밤 골목|Night alley|夜の路地
+크리스마스|Christmas|クリスマス
+네온 방|Neon room|ネオンの部屋
+케이스 색|Case color|ケースの色
+블랙|Black|ブラック
+화이트|White|ホワイト
+창살 무늬|Lattice pattern|格子の柄
+비네팅|Vignette|ビネット
+띠살|Band lattice|帯格子
+아자살|Fret lattice|亞字格子
+빗살|Diagonal lattice|斜め格子
+철제 격자|Iron grid|鉄格子
+세로|Vertical|縦
+테두리만|Border only|縁のみ
+퍼지는 폭|Spread|広がり
+촘촘함|Density|細かさ
+살대 굵기|Bar thickness|桟の太さ
+살대 거리|Bar distance|桟までの距離
+문|Door|扉
+여닫이|Hinged|開き戸
+미닫이|Sliding|引き戸
+문 재질|Door material|扉の素材
+창호지|Paper|障子紙
+뿌연 유리|Frosted glass|すりガラス
+창살 그림자|Lattice shadow|格子の影
+씌우기|Cover|かぶせ方
+모서리 색|Edge color|角の色
+금속|Metal|金属
+황동|Brass|真鍮
+나무|Wood|木
+투명|Clear|透明
+상자 크기|Box size|箱の大きさ
+모서리 굵기|Edge thickness|角の太さ
+돌출 정도|Pop-out amount|飛び出す量
+배경색|Background color|背景色
+짙은 파랑|Deep blue|濃い青
+회색|Gray|グレー
+올리브|Olive|オリーブ
+노을|Sunset|夕焼け
+자리 맞추기|Match my seat|座る位置に合わせる
+깊이 (안쪽·앞)|Depth (in/out)|奥行き（奥・手前）
+자세와 위치|Pose and position|姿勢と位置
+서는 각도|Standing angle|立つ角度
+폰 기울기 따라가기|Follow phone tilt|スマホの傾きに追従
+위아래|Up/down|上下
+시점과 왜곡|Viewpoint and distortion|視点とゆがみ
+위아래 왜곡 줄이기|Less vertical distortion|上下のゆがみを減らす
+좌우 왜곡 줄이기|Less side distortion|左右のゆがみを減らす
+옆으로 밀리기|Side shift|横へのずれ
+원근 세기|Perspective|遠近感の強さ
+눈높이 보정|Eye level|目の高さの補正
+따라오는 속도|Follow speed|追従の速さ
+공간과 그림자|Space and shadow|空間と影
+피규어 어둡게|Darken figure|フィギュアを暗く
+배경 어둡게|Darken background|背景を暗く
+벽까지 거리|Distance to wall|壁までの距離
+바닥 밝기|Floor brightness|床の明るさ
+그림자 진하기|Shadow strength|影の濃さ
+그림자 부드럽기|Shadow softness|影の柔らかさ
+튀어나오기 초기화|Reset pop-out|飛び出しをリセット
+사진 넣을 면|Photo side|写真を入れる面
+뒷면|Back|背面
+옆면|Sides|側面
+바닥|Floor|床
+사진|Photo|写真
+사진 선택|Choose photo|写真を選ぶ
+사진 크기|Photo size|写真の大きさ
+좌우 위치|Left/right|左右の位置
+위아래 위치|Up/down|上下の位置
+사진 밝기|Photo brightness|写真の明るさ
+사진 진하기|Photo opacity|写真の濃さ
+옆면 사진|Side photo|側面の写真
+뒷면에서 이어서|Continue from back|背面から続ける
+따로|Separate|別々に
+가릴 때 투명도|See-through when blocking|重なる時の透明度
+케이스 넓이|Case width|ケースの幅
+케이스 깊이|Case depth|ケースの奥行き
+배경 밝기|Background brightness|背景の明るさ
+배경 흐림|Background blur|背景のぼかし
+홀로그램|Hologram|ホログラム
+스노우볼|Snow globe|スノードーム
+홀로그램 시작|Start hologram|ホログラムを開始
+크게 미리보기|Full preview|全画面プレビュー
+홀로그램 설정만 저장|Save hologram settings only|ホログラム設定だけ保存
+폰을 엎어 케이스에 얹으면 자동으로 시작되고, 들어 올리면 이 화면으로 돌아옵니다.|Place the phone face down on the case to start. Lift it to come back here.|スマホを伏せてケースに載せると自動で始まり、持ち上げるとこの画面に戻ります。
+현재 회전을 프리셋으로 저장|Save rotation as preset|今の回転をプリセットに保存
+프리셋 삭제|Delete preset|プリセットを削除
+회전 대상|What turns|回す対象
+전체 회전|Whole stage|全体を回す
+제자리 회전|Each in place|その場で回す
+계속 돌기|Spin|回り続ける
+좌우 왕복|Sway|左右に往復
+멈춤|Still|停止
+한 바퀴 시간|Time per turn|1周の時間
+도는 방향|Spin direction|回る方向
+시계 반대|Counter-clockwise|反時計回り
+시계|Clockwise|時計回り
+왕복 각도|Sway angle|往復の角度
+기준 각도|Base angle|基準の角度
+대상을 선택해 따로 설정할 수 있습니다.|Select an item to set it separately.|対象を選んで個別に設定できます。
+받침 회전|Stand rotation|台座の回転
+피규어와 함께|With figure|フィギュアと一緒に
+고정|Fixed|固定
+선택한 대상|Selected item|選んだ対象
+돌기|Turn|回す
+속도|Speed|速さ
+방향|Direction|方向
+같은 방향|Same|同じ方向
+반대 방향|Opposite|逆方向
+회전 중심|Turning center|回転の中心
+무대 가운데|Stage center|舞台の中央
+피규어|Figure|フィギュア
+직접|Custom|手動
+평면에서 회전 중심 옮기기|Move turning center in top view|上面図で回転の中心を動かす
+내려다보는 각도|View from above|見下ろす角度
+밝기|Brightness|明るさ
+케이스 (모든 씬에 똑같이 적용됩니다)|Case (applies to every scene)|ケース（すべてのシーンに共通）
+좌우 반전|Mirror|左右反転
+위아래 뒤집기|Flip upside down|上下反転
+폰 놓는 방향|Phone orientation|スマホの向き
+가로|Horizontal|横
+엎으면 자동 시작|Start when face down|伏せると自動で開始
+꺼짐 타이머|Off timer|オフタイマー
+끔|Off|オフ
+30분|30 min|30分
+1시간|1 hour|1時間
+2시간|2 hours|2時間
+4시간|4 hours|4時間
+홀로그램 설정 초기화|Reset hologram settings|ホログラム設定をリセット
+영점 다시 잡기|Set zero again|ゼロ点を合わせ直す
+기록 지우기|Clear records|記録を消す
+매달 것|What to hang|吊るすもの
+줄|Strap|ひも
+체인|Chain|チェーン
+가죽끈|Leather|革ひも
+매듭끈|Cord|組みひも
+실|Thread|糸
+줄 길이|Strap length|ひもの長さ
+흔들리는 정도|Swing amount|揺れの大きさ
+흔들림 빠르기|Swing speed|揺れの速さ
+빨리 멎기|Damping|止まりやすさ
+흔들리는 정도가 100%일 때 줄이 기운 각도가 실제 G와 같습니다.|At 100% swing amount, the strap angle matches the real G-force.|揺れの大きさが100%のとき、ひもの傾きが実際のGと一致します。
+횡G 표시|Show lateral G|横Gを表示
+야간 밝기|Night brightness|夜間の明るさ
+항상|Always|常に
+고리 위치|Hook position|金具の位置
+현재 배경 위에 유리구슬이 놓입니다. 폰을 흔들면 가루가 날리고, 뒤집으면 쏟아집니다. 씬에 함께 저장됩니다.|A glass globe is placed in the current scenery. Shake the phone to stir the flakes, or turn it over to pour them. Saved with the scene.|今の背景にガラスのドームを置きます。スマホを振ると粉が舞い、ひっくり返すと降り注ぎます。シーンと一緒に保存されます。
+가루 날리기|Stir the flakes|粉を舞わせる
+가루|Flakes|粉
+눈|Snow|雪
+별|Stars|星
+꽃잎|Petals|花びら
+가루 양|Amount|粉の量
+가루 크기|Flake size|粉の大きさ
+가라앉는 속도|Fall speed|沈む速さ
+유리 반사|Glass reflection|ガラスの反射
+저절로 날리기|Stir by itself|自動で舞わせる
+1분마다|Every 1 min|1分ごと
+5분마다|Every 5 min|5分ごと
+받침 모양과 이름표는 받침 탭의 둥근 받침에서 바꿀 수 있습니다.|Change the base and nameplate under Round base in the Stand tab.|台座の形とネームプレートは、台座タブの「丸い台座」で変えられます。
+분위기|Mood|雰囲気
+배경에 맞춤|Match scenery|背景に合わせる
+스튜디오|Studio|スタジオ
+달빛|Moonlight|月明かり
+무대|Stage|舞台
+네온|Neon|ネオン
+빛 방향|Light direction|光の向き
+빛 높이|Light height|光の高さ
+색온도|Color temperature|色温度
+뒤쪽 빛|Back light|後ろの光
+빛 움직임|Light motion|光の動き
+촛불|Candle|ろうそく
+색 변화|Color shift|色の変化
+효과|Effects|効果
+빛 번짐|Bloom|光のにじみ
+가장자리 어둡게|Dark edges|周辺を暗く
+반짝이|Sparkles|きらめき
+조명 초기화|Reset light|照明をリセット
+입체감|3D strength|立体感
+다가갈 때 크기|Size when closer|近づいた時の大きさ
+시선을 벗어나면|When you look away|視線が外れたら
+꺼지기|Fade out|消える
+은은하게|Dim|ほのかに
+그대로|Stay on|そのまま
+폰 자세 반영|Use phone tilt|スマホの傾きを反映
+자리 비움 화면 끄기|Off when away|離席時に画面を消す
+30초|30 s|30秒
+1분|1 min|1分
+3분|3 min|3分
+5분|5 min|5分
+10분|10 min|10分
+화면이 꺼지고 1분이 더 지나면 앱이 종료됩니다. 현재 모습은 그대로 보관됩니다.|The app closes 1 minute after the screen goes dark. Your current look is kept.|画面が消えてさらに1分たつとアプリが終了します。今の状態はそのまま残ります。
+거리 보정|Distance correction|距離の補正
+화면 크기|Screen size|画面の大きさ
+설정 초기화|Reset settings|設定をリセット
+취소|Cancel|キャンセル
+지우기|Clear|消す
+확인|OK|OK
+배경을 불러오지 못했습니다.|Could not load the scenery.|背景を読み込めませんでした。
+사진이 없습니다|Photo is missing|写真がありません
+세움|upright|立てた状態
+눕힘|lying flat|寝かせた状態
+뒤로 {0}°|{0}° back|後ろに{0}°
+앞으로 {0}°|{0}° forward|前に{0}°
+모델이 비어 있습니다|The model is empty|モデルが空です
+최대|max|最大
+모닥불|Campfire|たき火
+그루터기|Tree stump|切り株
+초록 의자|Green chair|緑の椅子
+안락의자|Armchair|安楽椅子
+등불|Lantern|ランタン
+나무 등|Wooden lantern|木のランタン
+가로등|Street lamp|街灯
+화초|Potted plant|観葉植物
+작은 화초|Small plant|小さな植物
+파일이 없습니다|File is missing|ファイルがありません
+소품을 불러오지 못했습니다 ({0})|Could not load the prop ({0})|小物を読み込めませんでした（{0}）
+응답 없음|no response|応答なし
+얼굴 추적이 자주 중단됩니다 ({0})|Face tracking keeps stopping ({0})|顔の追跡が何度も止まります（{0}）
+카메라 권한이 꺼져 있습니다|Camera permission is off|カメラの権限がオフです
+카메라를 열지 못했습니다 ({0})|Could not open the camera ({0})|カメラを開けませんでした（{0}）
+얼굴 추적을 시작하지 못했습니다 ({0})|Could not start face tracking ({0})|顔の追跡を開始できませんでした（{0}）
+한 손가락: 회전 · 두 손가락: 확대, 이동 · 탭: 선택|One finger: orbit · Two fingers: zoom, pan · Tap: select|1本指: 回転 · 2本指: 拡大、移動 · タップ: 選択
+드래그: 소품 이동 · 두 손가락: {0} · 빈 곳 드래그: 화면 이동|Drag: move prop · Two fingers: {0} · Drag empty space: pan|ドラッグ: 小物を移動 · 2本指: {0} · 空きをドラッグ: 画面を移動
+크기, 회전|size, rotation|大きさ、回転
+보이기|Show|表示
+폰을 엎어서 케이스 위에 얹어 주세요. 화면을 누르면 돌아갑니다.|Place the phone face down on the case. Tap the screen to go back.|スマホを伏せてケースの上に載せてください。画面に触れると戻ります。
+홀로그램 미리보기 · 실제로 보일 모습입니다.|Hologram preview · This is how it will look.|ホログラムのプレビュー · 実際に見える姿です。
+횡G|Lateral G|横G
+최고 {0}|Max {0}|最高 {0}
+얼굴 인식이 준비되면 시작됩니다.|Starts once face tracking is ready.|顔認識の準備ができると始まります。
+얼굴이 보여 화면을 켜 두고 있습니다.|Your face is visible, so the screen stays on.|顔が見えているので、画面をつけたままにしています。
+얼굴이 보이지 않습니다 · {0}초 뒤 화면이 꺼집니다.|No face in view · Screen goes dark in {0} s.|顔が見えません · {0}秒後に画面が消えます。
+카메라 다시 연결 중|Reconnecting camera|カメラを再接続中
+얼굴 추적 다시 시작 중|Restarting face tracking|顔の追跡を再開中
+얼굴 인식 준비 중|Preparing face tracking|顔認識を準備中
+얼굴 인식 중|Tracking face|顔を認識中
+(카메라 위쪽 끝)|(top edge of camera)|（カメラの上端）
+(카메라 아래쪽 끝)|(bottom edge of camera)|（カメラの下端）
+(카메라 옆쪽 끝)|(side edge of camera)|（カメラの横端）
+거리 {0}cm|{0} cm away|距離 {0}cm
+얼굴을 찾는 중|Looking for a face|顔を探しています
+자세 {0}|phone {0}|姿勢 {0}
+꺼짐|off|オフ
+화면 {0}fps · 추적 {1}회/초 ({2}ms)|screen {0} fps · tracking {1}/s ({2} ms)|画面 {0}fps · 追跡 {1}回/秒 ({2}ms)
+복구 {0}|recovered {0}|復旧 {0}
+{0}천 면|{0}k faces|{0}千ポリゴン
+화질 -{0}|quality -{0}|画質 -{0}
+센서를 연결할 수 없습니다 ({0})|Sensors not available ({0})|センサーに接続できません（{0}）
+앱에서만 지원됩니다|app only|アプリのみ対応
+센서: {0} · {1}회/초 · 화면 회전 {2}°|Sensor: {0} · {1}/s · screen rotation {2}°|センサー: {0} · {1}回/秒 · 画面の回転 {2}°
+중력  x {0}  y {1}  z {2}|Gravity  x {0}  y {1}  z {2}|重力  x {0}  y {1}  z {2}
+각도  앞뒤 {0}°  좌우 {1}°|Angle  pitch {0}°  roll {1}°|角度  前後 {0}°  左右 {1}°
+자이로  x {0}  y {1}  z {2} °/초|Gyro  x {0}  y {1}  z {2} °/s|ジャイロ  x {0}  y {1}  z {2} °/秒
+커짐 {0}|grow {0}|拡大 {0}
+창문 {0}|window {0}|窓 {0}
+따뜻 {0}|warm {0}|暖色 {0}
+차갑 {0}|cool {0}|寒色 {0}
+{0}배|{0}×|{0}倍
+안쪽 {0}|in {0}|奥 {0}
+앞 {0}|out {0}|手前 {0}
+다른 사진|Change photo|別の写真
+사진을 불러오는 중입니다…|Loading photo…|写真を読み込んでいます…
+열 수 없는 사진입니다. JPG 또는 PNG 형식으로 다시 선택해 주세요.|This photo cannot be opened. Please choose a JPG or PNG.|開けない写真です。JPGまたはPNGを選び直してください。
+얼굴이 카메라 위쪽 끝에 있습니다. 폰을 뒤로 조금 더 눕혀 주세요.|Your face is at the top edge of the camera. Lean the phone back a little.|顔がカメラの上端にあります。スマホをもう少し後ろに傾けてください。
+얼굴이 카메라 아래쪽 끝에 있습니다. 폰을 조금 더 세워 주세요.|Your face is at the bottom edge of the camera. Stand the phone up a little more.|顔がカメラの下端にあります。スマホをもう少し立ててください。
+얼굴이 카메라 옆쪽 끝에 있습니다. 폰을 얼굴 쪽으로 조금 돌려 주세요.|Your face is at the side edge of the camera. Turn the phone toward you a little.|顔がカメラの横端にあります。スマホを顔のほうへ少し向けてください。
+카메라를 준비하고 있습니다. 잠시 후 다시 눌러 주세요.|The camera is getting ready. Please try again in a moment.|カメラを準備しています。少し待ってからもう一度押してください。
+폰을 놓고 평소처럼 앉아 피규어를 바라봐 주세요.|Put the phone down, sit as usual and look at the figure.|スマホを置き、いつものように座ってフィギュアを見てください。
+측정 중… {0}|Measuring… {0}|測定中… {0}
+얼굴이 잘 보이지 않습니다. 주변을 조금 밝게 하거나 폰을 얼굴 쪽으로 돌린 뒤 다시 시도해 주세요.|Your face is hard to see. Add some light or turn the phone toward you, then try again.|顔がよく見えません。周りを少し明るくするか、スマホを顔のほうへ向けてからもう一度お試しください。
+눈에서 폰까지 실제 거리 (cm) · 측정값 {0}|Real distance from eyes to phone (cm) · measured {0}|目からスマホまでの実際の距離 (cm) · 測定値 {0}
+자리를 맞췄습니다.|Seat matched.|座る位置に合わせました。
+측정값 사용|Use measured|測定値を使う
+자리 다시 맞추기|Match seat again|座る位置を合わせ直す
+측정한 자리: 폰에서 {0}cm, {1}° 위에서 내려다보는 위치|Measured seat: {0} cm from the phone, looking down {1}°|測定した位置: スマホから{0}cm、{1}°上から見下ろす位置
+폰을 놓을 자리에 두고, 평소 자리에 앉아 눌러 주세요.|Put the phone in its place, sit in your usual seat, then tap.|スマホを置く場所に置き、いつもの席に座って押してください。
+{0}초|{0} s|{0}秒
+천천히 전체 회전|Slow full turn|ゆっくり全体を回す
+좌우로 살랑살랑|Gentle sway|左右にゆらゆら
+제자리에서 따로 회전|Each spins in place|その場で別々に回す
+열린 씬: {0}|Open scene: {0}|開いているシーン: {0}
+아직 저장하지 않은 씬입니다.|This scene is not saved yet.|まだ保存していないシーンです。
+저장하지 않은 홀로그램 변경이 있습니다.|Unsaved hologram changes.|保存していないホログラムの変更があります。
+새 씬으로 저장했습니다.|Saved as a new scene.|新しいシーンとして保存しました。
+홀로그램 설정만 저장했습니다.|Saved hologram settings only.|ホログラム設定だけ保存しました。
+내 회전 {0}|My rotation {0}|マイ回転 {0}
+한 번 더 누르면 삭제|Tap again to delete|もう一度押すと削除
+무대 전체|Whole stage|舞台全体
+최고 기록 · 왼쪽 쏠림 {0}G · 오른쪽 쏠림 {1}G · 앞 쏠림(브레이크) {2}G · 뒤 쏠림(가속) {3}G|Records · Left {0}G · Right {1}G · Forward (braking) {2}G · Back (accelerating) {3}G|最高記録 · 左 {0}G · 右 {1}G · 前（ブレーキ） {2}G · 後ろ（加速） {3}G
+아직 주행 기록이 없습니다.|No driving records yet.|まだ走行記録がありません。
+영점을 다시 잡았습니다.|Zero point set.|ゼロ点を合わせ直しました。
+포켓 디오라마|Pocket Diorama|ポケットジオラマ
+모델을 여는 중입니다…|Opening model…|モデルを開いています…
+받침을 여는 중입니다…|Opening stand…|台座を開いています…
+모델의 면이 {0}만 개로 많아 느려질 수 있습니다. 10만 개 정도로 줄이는 것을 권합니다.|This model has {1} faces and may run slowly. About 100k is recommended.|モデルのポリゴンが{0}万個と多く、遅くなる場合があります。10万個ほどに減らすことをおすすめします。
+열 수 없는 파일입니다. GLB 파일인지 확인해 주세요. ({0})|This file cannot be opened. Please check that it is a GLB file. ({0})|開けないファイルです。GLBファイルかどうか確認してください。（{0}）
+씬 {0}|Scene {0}|シーン {0}
+모델 파일을 찾지 못했습니다|Model file not found|モデルファイルが見つかりません
+씬을 불러오는 중입니다…|Opening scene…|シーンを読み込んでいます…
+모델 파일이 없습니다|Model file is missing|モデルファイルがありません
+씬을 불러오지 못했습니다 ({0})|Could not open the scene ({0})|シーンを読み込めませんでした（{0}）
+숨긴 씬이 없습니다. 씬 목록에서 씬을 선택하고 숨기기를 누르면 이곳으로 옮겨집니다.|No hidden scenes. Select a scene in the list and tap Hide to move it here.|隠したシーンはありません。シーン一覧でシーンを選んで「隠す」を押すと、ここに移ります。
+저장한 씬이 없습니다. 마음에 드는 모습을 만들고 저장해 보세요.|No saved scenes. Make something you like and save it.|保存したシーンはありません。気に入った姿を作って保存してみてください。
+꺼내기|Take out|取り出す
+보안 폴더 · 숨긴 씬 {0}개|Private folder · {0} hidden|非公開フォルダ · 隠したシーン {0}件
+저장 (새 씬)|Save (new scene)|保存（新規シーン）
+숨긴 씬: {0}|Hidden scene: {0}|隠したシーン: {0}
+저장하지 못했습니다 ({0})|Could not save ({0})|保存できませんでした（{0}）
+전체 면이 {0}만 개입니다. 느려지면 소품을 줄여 주세요.|The scene has {1} faces. If it gets slow, remove some props.|全体のポリゴンが{0}万個です。遅くなったら小物を減らしてください。
+소품을 여는 중입니다…|Opening prop…|小物を開いています…
+내 소품|My prop|自分の小物
+열 수 없는 파일입니다. GLB 파일인지 확인해 주세요.|This file cannot be opened. Please check that it is a GLB file.|開けないファイルです。GLBファイルかどうか確認してください。
+이 기기에서는 보안 폴더를 사용할 수 없습니다.|The private folder is not available on this device.|この端末では非公開フォルダを使えません。
+폰에 화면 잠금(PIN, 패턴, 지문)을 먼저 설정해 주세요.|Please set a screen lock (PIN, pattern or fingerprint) on your phone first.|先にスマホの画面ロック（PIN、パターン、指紋）を設定してください。
+보안 폴더를 열지 못했습니다. 잠시 후 다시 시도해 주세요.|Could not open the private folder. Please try again in a moment.|非公開フォルダを開けませんでした。少し待ってからもう一度お試しください。
+파일을 찾지 못했습니다|File not found|ファイルが見つかりません
+씬을 불러오지 못했습니다.|Could not open the scene.|シーンを読み込めませんでした。
+씬 목록으로 옮기는 중입니다…|Moving to the scene list…|シーン一覧に移しています…
+씬 목록으로 옮겼습니다.|Moved to the scene list.|シーン一覧に移しました。
+보안 폴더로 옮기는 중입니다…|Moving to the private folder…|非公開フォルダに移しています…
+보안 폴더로 옮겼습니다.|Moved to the private folder.|非公開フォルダに移しました。
+씬을 저장했습니다.|Scene saved.|シーンを保存しました。
+저장했습니다.|Saved.|保存しました。
+저장하지 않은 변경 사항이 있습니다. 저장할까요?|You have unsaved changes. Save them?|保存していない変更があります。保存しますか？
+저장하고 새로 만들기|Save and start new|保存して新規作成
+저장하지 않고 새로 만들기|Start new without saving|保存せずに新規作成
+새 씬의 피규어를 선택해 주세요.|Choose a figure for the new scene.|新しいシーンのフィギュアを選んでください。
+기본 피규어|Default figure|標準フィギュア
+현재 피규어 그대로|Keep current figure|今のフィギュアのまま
+다른 GLB 선택|Choose another GLB|別のGLBを選ぶ
+피규어 없이|No figure|フィギュアなし
+삭제할까요?|Delete it?|削除しますか？
+시작하지 못했습니다: {0}|Could not start: {0}|開始できませんでした: {0}
+등불 밝기|Lantern brightness|ランタンの明るさ
+언어|Language|言語
+출처와 라이선스|Credits and licenses|出典とライセンス
+닫기|Close|閉じる
+중력|gravity|重力
+가속도|accelerometer|加速度
+동적 거치|Motion|モーション
+동적 거치 시작|Start motion mode|モーションモードを開始
+동적 거치 초기화|Reset motion mode|モーションモードをリセット
+차에서 쓸 때는 운전자에게 보이지 않는 자리에 거치하고, 조작은 정차 중에 해 주세요.|In a car, mount the phone where the driver cannot see it, and touch it only while parked.|車で使うときは運転者から見えない場所に取り付け、操作は停車中に行ってください。
+동적 거치 미리보기 · 폰을 흔들거나 피규어를 잡아끌어 보세요.|Motion preview · Shake the phone or drag the figure.|モーションのプレビュー · スマホを振るか、フィギュアを引っぱってみてください。
+동적 거치 미리보기 · 피규어를 잡아끌어 보세요.|Motion preview · Try dragging the figure.|モーションのプレビュー · フィギュアを引っぱってみてください。
+스노우볼 크기|Globe size|ドームの大きさ
+구슬 안 여유|Room inside|ドーム内のゆとり
+100%일 때 스노우볼 전체가 한 화면에 들어옵니다.|At 100% the whole snow globe fits on the screen.|100%のとき、スノードーム全体が画面に収まります。
+터치 감상|Touch|タッチ
+터치 감상 시작|Start touch view|タッチ鑑賞を開始
+한 손가락: 회전 · 두 손가락: 확대, 이동 · 두 번 두드리기: 처음 위치|One finger: turn · Two fingers: zoom, move · Double tap: reset|1本指: 回転 · 2本指: 拡大、移動 · ダブルタップ: 最初の位置
+저절로 돌기|Turn by itself|自動で回る
+두 번 두드리면 처음 위치로 돌아갑니다.|Double tap to reset the view.|ダブルタップで最初の位置に戻ります。
+터치 감상 미리보기 · 화면을 손으로 돌려 보세요.|Touch preview · Turn the scene with your finger.|タッチ鑑賞のプレビュー · 画面を指で回してみてください。
+표면 그림을 가볍게 줄이는 중입니다…|Making the textures lighter…|テクスチャを軽くしています…
+표면 그림을 줄여 저장했습니다. {0}MB → {1}MB|Textures reduced and saved. {0} MB → {1} MB|テクスチャを軽くして保存しました。{0}MB → {1}MB
+줄 두께|Strap width|ひもの太さ
+매듭끈 탄성|Cord stretch|組みひもの伸び
+줄에 매달린 피규어가 폰의 움직임을 따라 흔들립니다. 손가락으로 끌면 그 방향으로 돌고, 길게 끌면 딸려 옵니다. 톡 치면 친 부위에 따라 다르게 움직입니다. 카메라와 자리 비움 종료는 꺼지고, 빈 곳을 누르면 돌아오는 버튼이 나타납니다.|The figure hangs from a strap and swings as the phone moves. Drag it to spin it that way, or drag further to pull it along. A tap moves it differently depending on where you hit it. The camera and away timer are off. Tap an empty spot to show the back button.|ひもに吊るしたフィギュアが、スマホの動きに合わせて揺れます。指で引くとその向きに回り、長く引くとついてきます。軽くつつくと、触れた場所によって動きが変わります。カメラと離席時の終了はオフになり、何もない所に触れると戻るボタンが出ます。
+현재 씬을 손으로 돌려 가며 볼 수 있습니다. 시작하면 카메라와 자리 비움 종료는 꺼집니다.|Turn the current scene with your fingers. The camera and away timer are off while it runs.|今のシーンを指で回しながら見られます。開始すると、カメラと離席時の終了はオフになります。
