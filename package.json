@@ -4,7 +4,7 @@
   "private": true,
   "description": "Turn an old phone into a 3D figure display with eye tracking, hologram, snow globe and a swinging keyring.",
   "author": "orgkwood",
-  "repository": "github:orgkwood/pocket-diorama",
+  "repository": "github:orgkwood-create/pocket-diorama",
   "license": "MIT",
   "type": "module",
   "scripts": {

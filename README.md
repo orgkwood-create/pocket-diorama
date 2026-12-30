@@ -19,7 +19,7 @@ An Android app that turns a phone you no longer use into a 3D figure display.
 
 ## Download
 
-Get the APK from [Releases](https://github.com/orgkwood/pocket-diorama/releases/latest) and open it on your phone. Android 9 or newer. You may have to allow installing apps from your browser or file manager.
+Get the APK from [Releases](https://github.com/orgkwood-create/pocket-diorama/releases/latest) and open it on your phone. Android 9 or newer. You may have to allow installing apps from your browser or file manager.
 
 The app has no internet permission: camera images are processed on the phone and are never stored or sent. The microphone is off unless you turn on the sound reaction of the snow globe, and then only the loudness is read, never recorded.
 
@@ -58,7 +58,7 @@ If you publish a changed version, use a different package name. It is written in
 
 ## Made with AI
 
-This project was made with AI from start to finish. Claude (Anthropic) wrote all of the app code, the translations and this documentation. The default figure was drawn with ChatGPT and turned into 3D with Meshy. Concept, direction and testing on real phones by [orgkwood](https://github.com/orgkwood).
+This project was made with AI from start to finish. Claude (Anthropic) wrote all of the app code, the translations and this documentation. The default figure was drawn with ChatGPT and turned into 3D with Meshy. Concept, direction and testing on real phones by [orgkwood](https://github.com/orgkwood-create).
 
 The scenery photos, materials and props are not AI-made. They come from Poly Haven.
 

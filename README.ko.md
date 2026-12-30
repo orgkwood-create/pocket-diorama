@@ -19,7 +19,7 @@
 
 ## 내려받기
 
-[릴리스](https://github.com/orgkwood/pocket-diorama/releases/latest)에서 APK를 받아 폰에서 여세요. 안드로이드 9 이상에서 쓸 수 있습니다. 브라우저나 파일 앱에서 앱 설치를 허용해야 할 수 있습니다.
+[릴리스](https://github.com/orgkwood-create/pocket-diorama/releases/latest)에서 APK를 받아 폰에서 여세요. 안드로이드 9 이상에서 쓸 수 있습니다. 브라우저나 파일 앱에서 앱 설치를 허용해야 할 수 있습니다.
 
 앱에 인터넷 권한이 없습니다. 카메라 영상은 폰 안에서만 처리하며 저장하거나 전송하지 않습니다. 마이크는 스노우볼의 소리 반응을 켰을 때만 쓰며, 소리의 크기만 재고 녹음하지 않습니다.
 
@@ -58,7 +58,7 @@ PC 브라우저에서 보려면 `npm run build` 뒤에 `npm start`를 실행하�
 
 ## AI로 만들었습니다
 
-이 프로젝트는 처음부터 끝까지 AI로 만들었습니다. 앱 코드 전체와 번역, 이 설명서는 Claude(Anthropic)가 썼습니다. 기본 피규어는 ChatGPT로 그리고 Meshy로 입체로 만들었습니다. 기획과 방향, 실제 폰 테스트는 [orgkwood](https://github.com/orgkwood)가 했습니다.
+이 프로젝트는 처음부터 끝까지 AI로 만들었습니다. 앱 코드 전체와 번역, 이 설명서는 Claude(Anthropic)가 썼습니다. 기본 피규어는 ChatGPT로 그리고 Meshy로 입체로 만들었습니다. 기획과 방향, 실제 폰 테스트는 [orgkwood](https://github.com/orgkwood-create)가 했습니다.
 
 배경 사진과 재질, 소품은 AI로 만든 것이 아니라 Poly Haven의 자료입니다.
 

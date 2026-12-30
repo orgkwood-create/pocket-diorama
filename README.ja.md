@@ -19,7 +19,7 @@
 
 ## ダウンロード
 
-[リリース](https://github.com/orgkwood/pocket-diorama/releases/latest)からAPKをダウンロードし、スマホで開いてください。Android 9以降に対応しています。ブラウザーやファイルアプリからのインストールを許可する必要がある場合があります。
+[リリース](https://github.com/orgkwood-create/pocket-diorama/releases/latest)からAPKをダウンロードし、スマホで開いてください。Android 9以降に対応しています。ブラウザーやファイルアプリからのインストールを許可する必要がある場合があります。
 
 アプリにインターネット権限はありません。カメラの映像はスマホの中だけで処理し、保存も送信もしません。マイクはスノードームの音への反応をオンにしたときだけ使い、音の大きさだけを測って録音はしません。
 
@@ -58,7 +58,7 @@ PCのブラウザーで見るには、`npm run build`のあとに`npm start`を�
 
 ## AIで作りました
 
-このプロジェクトは最初から最後までAIで作りました。アプリのコードすべて、翻訳、この説明書はClaude（Anthropic）が書きました。標準フィギュアはChatGPTで描き、Meshyで立体にしました。企画と方向づけ、実機でのテストは[orgkwood](https://github.com/orgkwood)です。
+このプロジェクトは最初から最後までAIで作りました。アプリのコードすべて、翻訳、この説明書はClaude（Anthropic）が書きました。標準フィギュアはChatGPTで描き、Meshyで立体にしました。企画と方向づけ、実機でのテストは[orgkwood](https://github.com/orgkwood-create)です。
 
 背景の写真、素材、小物はAIで作ったものではなく、Poly Havenの素材です。
 
